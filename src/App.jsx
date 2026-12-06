@@ -342,23 +342,10 @@ function App() {
     setLoading(true);
 
     try {
-      // Quick client-side check for a friendly error message. This is only
-      // a UX shortcut — the invite code is re-validated server-side (inside
-      // a database trigger) when the account is actually created, so this
-      // check can't be bypassed to gain access to another company's data.
-      const { data: codeValid } = await supabase.rpc('check_invite_code', {
-        p_code: inviteCode
-      });
-
-      if (!codeValid) {
-        setError(t.invalidInviteCode);
-        setLoading(false);
-        return;
-      }
-
-      // Create user in Supabase. The company is resolved and verified
-      // server-side from the invite code — the client never asserts its
-      // own company_id.
+      // Create user in Supabase. The invite code is validated server-side
+      // by a database trigger when the account is created: an invalid code
+      // makes signUp fail. The company is resolved from the invite code
+      // there too — the client never asserts its own company_id.
       const { data, error: signUpError } = await supabase.auth.signUp({
         email: email,
         password: password,
