@@ -645,13 +645,13 @@ function App() {
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
       {/* Header */}
       <header className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="max-w-7xl mx-auto px-6 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="Talent In Scope" className="w-10 h-10 rounded-lg" />
+              <img src="/logo.png" alt="Talent In Scope" className="w-12 h-12 rounded-lg" />
               <div>
-                <h1 className="text-xl font-bold text-slate-900">{t.talentInScope}</h1>
-                <p className="text-sm text-slate-500">{companyName}</p>
+                <h1 className="text-2xl font-bold text-slate-900">{t.talentInScope}</h1>
+                <p className="text-base text-slate-500">{companyName}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
@@ -996,13 +996,13 @@ function DepartmentDetail({
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100">
       {/* Header — same as main dashboard */}
       <header className="bg-white border-b border-slate-200 shadow-sm">
-        <div className="max-w-7xl mx-auto px-6 py-4">
+        <div className="max-w-7xl mx-auto px-6 py-5">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <img src="/logo.png" alt="Talent In Scope" className="w-10 h-10 rounded-lg" />
+              <img src="/logo.png" alt="Talent In Scope" className="w-12 h-12 rounded-lg" />
               <div>
-                <h1 className="text-xl font-bold text-slate-900">{t.talentInScope}</h1>
-                <p className="text-sm text-slate-500">{companyName}</p>
+                <h1 className="text-2xl font-bold text-slate-900">{t.talentInScope}</h1>
+                <p className="text-base text-slate-500">{companyName}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
