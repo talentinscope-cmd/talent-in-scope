@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Users, TrendingUp, BarChart3, Shield, Globe, ArrowRight, Check } from 'lucide-react';
+import { TrendingUp, BarChart3, Shield, Globe, ArrowRight, Check } from 'lucide-react';
 
 const translations = {
 en: {
@@ -189,9 +189,7 @@ return (
 <div className="max-w-7xl mx-auto px-6 py-4">
 <div className="flex items-center justify-between">
 <div className="flex items-center gap-3">
-<div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
-<Users className="w-6 h-6 text-white" />
-</div>
+<img src="/logo.png" alt="Talent In Scope" className="w-10 h-10 rounded-xl" />
 <span className="text-xl font-bold text-slate-900">Talent In Scope</span>
 </div>
 <div className="flex items-center gap-4">
@@ -419,9 +417,7 @@ className="px-8 py-4 bg-transparent text-white border-2 border-white rounded-xl 
 <div className="max-w-7xl mx-auto px-6">
 <div className="flex flex-col md:flex-row justify-between items-center gap-6">
 <div className="flex items-center gap-3">
-<div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-xl flex items-center justify-center">
-<Users className="w-6 h-6 text-white" />
-</div>
+<img src="/logo.png" alt="Talent In Scope" className="w-10 h-10 rounded-xl" />
 <div>
 <div className="font-bold text-white">Talent In Scope</div>
 <div className="text-sm text-slate-400">{t.footer.tagline}</div>
