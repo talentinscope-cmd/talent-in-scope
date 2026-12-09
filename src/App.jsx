@@ -103,7 +103,7 @@ const translations = {
     viewingPeriod: 'Görüntülenen Dönem',
     compareTo: 'Karşılaştır',
     totalEmployees: 'Toplam Çalışan',
-    openToWork: 'İş Aramakta',
+    openToWork: 'Fırsatlara Açık',
     industryAverage: 'Sektör Ortalaması',
     fromLastMonth: 'önceki aydan',
     belowIndustry: 'sektörün altında',
