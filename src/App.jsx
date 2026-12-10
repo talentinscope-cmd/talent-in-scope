@@ -72,8 +72,8 @@ const translations = {
     departmentSize: 'Department Size',
     riskLevel: 'Risk Level',
     current: 'current',
-    sixMonthTrend: '6-Month Trend',
-    trendSubtitle: '% open to work vs industry average',
+    sixMonthTrend: 'Monthly Trend',
+    trendSubtitle: '% open to opportunities vs industry average',
     riskHistory: 'Risk History',
     riskHistorySubtitle: 'Monthly classification',
     seniorityTitle: 'Open to Work by Seniority',
@@ -144,8 +144,8 @@ const translations = {
     departmentSize: 'Departman Büyüklüğü',
     riskLevel: 'Risk Seviyesi',
     current: 'güncel',
-    sixMonthTrend: '6 Aylık Trend',
-    trendSubtitle: 'İş arama oranı vs sektör ortalaması',
+    sixMonthTrend: 'Aylık Trend',
+    trendSubtitle: 'Fırsatlara açık oranı vs sektör ortalaması',
     riskHistory: 'Risk Geçmişi',
     riskHistorySubtitle: 'Aylık sınıflandırma',
     seniorityTitle: 'Kıdeme Göre İş Arayanlar',
@@ -957,8 +957,9 @@ function DepartmentDetail({
   const risk = calculateRisk(dept.openToWork);
   const riskLabel = risk === 'high' ? t.highRisk : risk === 'medium' ? t.mediumRisk : t.lowRisk;
 
-  // Month-over-month delta (last two available months for this dept)
-  const prev = deptHistory.length >= 2 ? deptHistory[deptHistory.length - 2] : null;
+  // Month-over-month delta: selected month vs the month before it
+  const selIdx = deptHistory.findIndex(r => r.month === selectedMonth);
+  const prev = selIdx > 0 ? deptHistory[selIdx - 1] : null;
   const delta = prev ? dept.openToWork - prev.value : null;
 
   // vs industry for current month
@@ -1039,6 +1040,8 @@ function DepartmentDetail({
           </button>
           <span className="text-slate-400">/</span>
           <span className="font-medium text-slate-900">{deptName}</span>
+          <span className="text-slate-400">·</span>
+          <span className="text-slate-500">{formatMonthYear(selectedMonth)}</span>
         </div>
 
         {/* Department Switcher */}
@@ -1114,7 +1117,7 @@ function DepartmentDetail({
             <div className={`text-lg font-bold mt-1 ${risk === 'high' ? 'text-red-600' : risk === 'medium' ? 'text-amber-600' : 'text-green-600'}`}>
               {riskLabel}
             </div>
-            <div className="text-xs text-slate-400 mt-1">{t.current}</div>
+            <div className="text-xs text-slate-400 mt-1">{formatMonthYear(selectedMonth)}</div>
           </div>
         </div>
 
