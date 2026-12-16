@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, BarChart3, Shield, Globe, ArrowRight, Check } from 'lucide-react';
+import ProductTour from './ProductTour.jsx';
 
 const translations = {
 en: {
@@ -248,6 +249,9 @@ className="px-8 py-4 bg-white text-slate-700 rounded-xl font-semibold hover:bg-s
 </div>
 </div>
 </section>
+
+{/* Product Tour */}
+<ProductTour language={language} onRequestInfo={() => scrollToSection('contact')} />
 
 {/* Features Section */}
 <section id="features" className="py-24 bg-white">
