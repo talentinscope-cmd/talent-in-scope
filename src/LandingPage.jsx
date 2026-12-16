@@ -1,6 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { TrendingUp, BarChart3, Shield, Globe, ArrowRight, Check } from 'lucide-react';
 import ProductTour from './ProductTour.jsx';
+import useTurnstile from './useTurnstile.js';
+
+const CONTACT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact`;
 
 const translations = {
 en: {
@@ -54,7 +57,8 @@ profilePlaceholder: 'https://linkedin.com/in/your-profile',
 submitButton: 'Request Information',
 submitting: 'Sending...',
 successMessage: 'Thank you! We\'ll be in touch soon.',
-errorMessage: 'Something went wrong. Please try again.'
+errorMessage: 'Something went wrong. Please try again.',
+rateLimitedMessage: 'Too many requests. Please try again a bit later.'
 },
 footer: {
 tagline: 'Workforce Intelligence for Modern Companies',
@@ -112,7 +116,8 @@ profilePlaceholder: 'https://linkedin.com/in/profiliniz',
 submitButton: 'Bilgi Talep Et',
 submitting: 'Gönderiliyor...',
 successMessage: 'Teşekkürler! Kısa sürede sizinle iletişime geçeceğiz.',
-errorMessage: 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.'
+errorMessage: 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
+rateLimitedMessage: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.'
 },
 footer: {
 tagline: 'Modern Şirketler İçin İş Gücü İstihbaratı',
@@ -134,7 +139,9 @@ const [email, setEmail] = useState('');
 const [companyUrl, setCompanyUrl] = useState('');
 const [profileUrl, setProfileUrl] = useState('');
 const [isSubmitting, setIsSubmitting] = useState(false);
-const [submitStatus, setSubmitStatus] = useState(''); // 'success' or 'error'
+const [submitStatus, setSubmitStatus] = useState(''); // 'success' | 'error' | 'rate_limited'
+const [honeypot, setHoneypot] = useState('');
+const { containerRef: turnstileRef, token: turnstileToken, reset: resetTurnstile } = useTurnstile(language);
 
 const t = translations[language];
 
@@ -145,19 +152,30 @@ localStorage.setItem('language', language);
 const handleContactSubmit = async (e) => {
 e.preventDefault();
 
-if (!email || (!companyUrl && !profileUrl)) {
+if (!email || (!companyUrl && !profileUrl) || !turnstileToken) {
 return;
 }
 
 setIsSubmitting(true);
 setSubmitStatus('');
 
-// Simulate form submission - in production, send to your backend
 try {
-// Here you would send to your backend API
-// await fetch('/api/contact', { method: 'POST', body: JSON.stringify({ email, companyUrl, profileUrl }) })
-
-await new Promise(resolve => setTimeout(resolve, 1000)); // Simulate API call
+const res = await fetch(CONTACT_ENDPOINT, {
+method: 'POST',
+headers: { 'Content-Type': 'application/json' },
+body: JSON.stringify({
+email,
+companyUrl,
+profileUrl,
+language,
+website: honeypot,
+turnstileToken
+})
+});
+if (!res.ok) {
+const data = await res.json().catch(() => ({}));
+throw new Error(data.error || `HTTP ${res.status}`);
+}
 
 setSubmitStatus('success');
 setEmail('');
@@ -167,9 +185,10 @@ setProfileUrl('');
 // Reset success message after 5 seconds
 setTimeout(() => setSubmitStatus(''), 5000);
 } catch (error) {
-setSubmitStatus('error');
+setSubmitStatus(error.message === 'rate_limited' ? 'rate_limited' : 'error');
 } finally {
 setIsSubmitting(false);
+resetTurnstile();
 }
 };
 
@@ -322,9 +341,9 @@ return (
 </div>
 )}
 
-{submitStatus === 'error' && (
+{(submitStatus === 'error' || submitStatus === 'rate_limited') && (
 <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-lg text-sm">
-{t.contact.errorMessage}
+{submitStatus === 'rate_limited' ? t.contact.rateLimitedMessage : t.contact.errorMessage}
 </div>
 )}
 
@@ -373,9 +392,26 @@ className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-non
 />
 </div>
 
+{/* Honeypot: hidden from people, bots tend to fill it */}
+<div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: '1px', height: '1px', overflow: 'hidden' }}>
+<label>
+Website
+<input
+type="text"
+name="website"
+tabIndex={-1}
+autoComplete="off"
+value={honeypot}
+onChange={(e) => setHoneypot(e.target.value)}
+/>
+</label>
+</div>
+
+<div ref={turnstileRef} className="flex justify-center" />
+
 <button
 type="submit"
-disabled={isSubmitting || !email || (!companyUrl && !profileUrl)}
+disabled={isSubmitting || !email || (!companyUrl && !profileUrl) || !turnstileToken}
 className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
 >
 {isSubmitting ? t.contact.submitting : t.contact.submitButton}
