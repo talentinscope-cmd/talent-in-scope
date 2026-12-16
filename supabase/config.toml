@@ -1,0 +1,4 @@
+# Only the settings this repo relies on. The contact form is public and does
+# its own checks (Turnstile + rate limit), so it must not require a user JWT.
+[functions.contact]
+verify_jwt = false

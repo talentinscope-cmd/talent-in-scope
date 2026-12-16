@@ -1,0 +1,69 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+// Cloudflare Turnstile (invisible unless Cloudflare decides to show a check).
+// Site key is public. Without VITE_TURNSTILE_SITE_KEY we fall back to
+// Cloudflare's "always passes" test key, which the server rejects unless it
+// is also configured with the matching test secret, so this fails closed.
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+
+let scriptPromise;
+function loadTurnstile() {
+  if (window.turnstile) return Promise.resolve(window.turnstile);
+  if (!scriptPromise) {
+    scriptPromise = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = SCRIPT_SRC;
+      s.async = true;
+      s.defer = true;
+      s.onload = () => resolve(window.turnstile);
+      s.onerror = () => {
+        scriptPromise = undefined;
+        reject(new Error('turnstile_load_failed'));
+      };
+      document.head.appendChild(s);
+    });
+  }
+  return scriptPromise;
+}
+
+export default function useTurnstile(language) {
+  const containerRef = useRef(null);
+  const widgetIdRef = useRef(null);
+  const [token, setToken] = useState('');
+
+  useEffect(() => {
+    let cancelled = false;
+    loadTurnstile()
+      .then((turnstile) => {
+        if (cancelled || !containerRef.current) return;
+        widgetIdRef.current = turnstile.render(containerRef.current, {
+          sitekey: SITE_KEY,
+          action: 'contact',
+          appearance: 'interaction-only',
+          language: language === 'tr' ? 'tr' : 'en',
+          callback: (t) => setToken(t),
+          'expired-callback': () => setToken(''),
+          'error-callback': () => setToken(''),
+        });
+      })
+      .catch(() => setToken(''));
+    return () => {
+      cancelled = true;
+      if (widgetIdRef.current !== null && window.turnstile) {
+        window.turnstile.remove(widgetIdRef.current);
+      }
+      widgetIdRef.current = null;
+      setToken('');
+    };
+  }, [language]);
+
+  const reset = useCallback(() => {
+    setToken('');
+    if (widgetIdRef.current !== null && window.turnstile) {
+      window.turnstile.reset(widgetIdRef.current);
+    }
+  }, []);
+
+  return { containerRef, token, reset };
+}
