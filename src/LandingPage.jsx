@@ -305,7 +305,7 @@ return (
 {/* About Section */}
 <section id="about" className="py-24 bg-slate-50 border-t border-slate-200">
 <div className="max-w-3xl mx-auto px-6 text-center">
-<h2 className="text-4xl md:text-5xl font-bold text-slate-900 mb-6">
+<h2 className="text-4xl font-bold text-slate-900 mb-6">
 {t.about.title}
 </h2>
 <p className="text-xl text-slate-600 leading-relaxed mb-8">
