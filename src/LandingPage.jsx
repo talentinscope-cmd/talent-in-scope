@@ -49,8 +49,8 @@ items: [
 ]
 },
 about: {
-title: 'People send signals before they leave.',
-description: 'In more than 30 combined years in HR technology, we kept seeing the same thing: companies often notice those signals too late. We built Talent In Scope to give them time to act, while protecting employee privacy.'
+title: 'Nobody leaves overnight.',
+description: 'First come the small signals. Most companies only notice them once the resignation letter lands. We wanted to change that. Talent In Scope shows you the signals in time, and keeps employee privacy protected.'
 },
 contact: {
 title: 'Get Started',
@@ -114,8 +114,8 @@ items: [
 ]
 },
 about: {
-title: 'İnsanlar gitmeden önce sinyal verir.',
-description: 'İK teknolojilerinde toplam 30 yılı aşkın tecrübemizle hep aynı şeyi gördük: Şirketler bu sinyalleri çoğu zaman geç fark ediyor. Talent In Scope\'u, çalışanların gizliliğini korurken şirketlere zamanında harekete geçme şansı vermek için kurduk.'
+title: 'Kimse bir günde gitmez.',
+description: 'Önce küçük sinyaller gelir. Çoğu şirket onları istifa mektubu masaya gelince fark eder. Biz daha erken fark edilsin istedik. Talent In Scope sinyalleri zamanında gösterir, çalışanların gizliliğini de korur.'
 },
 contact: {
 title: 'Başlayın',
