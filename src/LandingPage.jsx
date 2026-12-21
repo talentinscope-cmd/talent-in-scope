@@ -58,7 +58,9 @@ submitButton: 'Request Information',
 submitting: 'Sending...',
 successMessage: 'Thank you! We\'ll be in touch soon.',
 errorMessage: 'Something went wrong. Please try again.',
-rateLimitedMessage: 'Too many requests. Please try again a bit later.'
+rateLimitedMessage: 'Too many requests. Please try again a bit later.',
+captchaLoading: 'Running a quick security check...',
+captchaError: 'The security check could not load. Please disable ad or script blockers and refresh the page.'
 },
 footer: {
 tagline: 'Workforce Intelligence for Modern Companies',
@@ -117,7 +119,9 @@ submitButton: 'Bilgi Talep Et',
 submitting: 'Gönderiliyor...',
 successMessage: 'Teşekkürler! Kısa sürede sizinle iletişime geçeceğiz.',
 errorMessage: 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
-rateLimitedMessage: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.'
+rateLimitedMessage: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.',
+captchaLoading: 'Kısa bir güvenlik kontrolü yapılıyor...',
+captchaError: 'Güvenlik kontrolü yüklenemedi. Reklam veya script engelleyicinizi kapatıp sayfayı yenileyin.'
 },
 footer: {
 tagline: 'Modern Şirketler İçin İş Gücü İstihbaratı',
@@ -141,7 +145,7 @@ const [profileUrl, setProfileUrl] = useState('');
 const [isSubmitting, setIsSubmitting] = useState(false);
 const [submitStatus, setSubmitStatus] = useState(''); // 'success' | 'error' | 'rate_limited'
 const [honeypot, setHoneypot] = useState('');
-const { containerRef: turnstileRef, token: turnstileToken, reset: resetTurnstile } = useTurnstile(language);
+const { containerRef: turnstileRef, token: turnstileToken, status: turnstileStatus, errorCode: turnstileError, reset: resetTurnstile } = useTurnstile(language);
 
 const t = translations[language];
 
@@ -408,6 +412,15 @@ onChange={(e) => setHoneypot(e.target.value)}
 </div>
 
 <div ref={turnstileRef} className="flex justify-center" />
+
+{!turnstileToken && turnstileStatus === 'loading' && (
+<p className="text-center text-sm text-slate-500">{t.contact.captchaLoading}</p>
+)}
+{!turnstileToken && turnstileStatus === 'error' && (
+<p className="text-center text-sm text-red-600">
+{t.contact.captchaError}{turnstileError ? ` (${turnstileError})` : ''}
+</p>
+)}
 
 <button
 type="submit"

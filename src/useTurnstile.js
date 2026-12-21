@@ -33,9 +33,18 @@ export default function useTurnstile(language) {
   const containerRef = useRef(null);
   const widgetIdRef = useRef(null);
   const [token, setToken] = useState('');
+  // 'loading' | 'ready' | 'error'; errorCode is Cloudflare's code (e.g. 110200 = hostname not allowed)
+  const [status, setStatus] = useState('loading');
+  const [errorCode, setErrorCode] = useState('');
 
   useEffect(() => {
     let cancelled = false;
+    setStatus('loading');
+    setErrorCode('');
+    // If no token arrives in time, tell the user instead of leaving a dead button.
+    const slowTimer = setTimeout(() => {
+      if (!cancelled) setStatus((s) => (s === 'loading' ? 'error' : s));
+    }, 15000);
     loadTurnstile()
       .then((turnstile) => {
         if (cancelled || !containerRef.current) return;
@@ -44,14 +53,32 @@ export default function useTurnstile(language) {
           action: 'contact',
           appearance: 'interaction-only',
           language: language === 'tr' ? 'tr' : 'en',
-          callback: (t) => setToken(t),
-          'expired-callback': () => setToken(''),
-          'error-callback': () => setToken(''),
+          callback: (t) => {
+            setToken(t);
+            setStatus('ready');
+            setErrorCode('');
+          },
+          'expired-callback': () => {
+            setToken('');
+            setStatus('loading');
+          },
+          'error-callback': (code) => {
+            console.warn('Turnstile error', code);
+            setToken('');
+            setStatus('error');
+            setErrorCode(String(code ?? ''));
+          },
         });
       })
-      .catch(() => setToken(''));
+      .catch(() => {
+        if (cancelled) return;
+        setToken('');
+        setStatus('error');
+        setErrorCode('script');
+      });
     return () => {
       cancelled = true;
+      clearTimeout(slowTimer);
       if (widgetIdRef.current !== null && window.turnstile) {
         window.turnstile.remove(widgetIdRef.current);
       }
@@ -62,10 +89,11 @@ export default function useTurnstile(language) {
 
   const reset = useCallback(() => {
     setToken('');
+    setStatus('loading');
     if (widgetIdRef.current !== null && window.turnstile) {
       window.turnstile.reset(widgetIdRef.current);
     }
   }, []);
 
-  return { containerRef, token, reset };
+  return { containerRef, token, status, errorCode, reset };
 }
