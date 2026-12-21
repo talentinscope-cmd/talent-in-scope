@@ -6,6 +6,9 @@ import useTurnstile from './useTurnstile.js';
 
 const CONTACT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact`;
 
+const CONTACT_EMAIL = 'hello@talentinscope.com';
+const FOUNDERS = ['Güçlü Bilgi', 'Melis Ertörer'];
+
 const translations = {
 en: {
 hero: {
@@ -45,6 +48,16 @@ items: [
 'Simple monthly reports - no complex dashboards to learn',
 'Private and secure - your data is never shared'
 ]
+},
+about: {
+title: 'Why We Built It',
+paragraphs: [
+'Talent In Scope is the product of our founders\' more than 30 years of combined experience in HR technology.',
+'The idea grew out of Güçlü Bilgi\'s work in HR project consulting and in selling a range of HR technology products. That work showed how much data and analytics matter in HR.',
+'Our goal is to protect employees\' privacy while giving companies the right signals in time to act.'
+],
+foundersLabel: 'Founders',
+contactLabel: 'Contact'
 },
 contact: {
 title: 'Get Started',
@@ -106,6 +119,16 @@ items: [
 'Basit aylık raporlar - öğrenilecek karmaşık panel yok',
 'Özel ve güvenli - verileriniz asla paylaşılmaz'
 ]
+},
+about: {
+title: 'Neden Kurduk?',
+paragraphs: [
+'Talent In Scope, kurucularının İK teknolojileri alanındaki toplam 30 yılı aşkın tecrübesinin eseri.',
+'Fikir, Güçlü Bilgi\'nin İK proje danışmanlığı ve farklı İK teknolojisi ürünlerinin satışındaki deneyiminden doğdu. Bu deneyim, verinin ve analitiğin İK için ne kadar önemli olduğunu gösterdi.',
+'Amacımız, çalışanların gizliliğini korurken şirketlere zamanında harekete geçebilecekleri doğru sinyalleri vermek.'
+],
+foundersLabel: 'Kurucular',
+contactLabel: 'İletişim'
 },
 contact: {
 title: 'Başlayın',
@@ -288,6 +311,38 @@ return (
 </div>
 );
 })}
+</div>
+</div>
+</section>
+
+{/* About Section */}
+<section id="about" className="py-24 bg-slate-50 border-t border-slate-200">
+<div className="max-w-7xl mx-auto px-6 grid md:grid-cols-3 gap-8 md:gap-12">
+<h2 className="text-4xl font-bold text-slate-900">
+{t.about.title}
+</h2>
+<div className="md:col-span-2 max-w-3xl">
+<div className="space-y-5 text-lg text-slate-700 leading-relaxed">
+{t.about.paragraphs.map((paragraph, index) => (
+<p key={index}>{paragraph}</p>
+))}
+</div>
+<dl className="mt-10 pt-8 border-t border-slate-200 flex flex-col sm:flex-row gap-6 sm:gap-16">
+<div>
+<dt className="text-sm text-slate-500 mb-1">{t.about.foundersLabel}</dt>
+{FOUNDERS.map((name) => (
+<dd key={name} className="text-lg font-semibold text-slate-900">{name}</dd>
+))}
+</div>
+<div>
+<dt className="text-sm text-slate-500 mb-1">{t.about.contactLabel}</dt>
+<dd>
+<a href={`mailto:${CONTACT_EMAIL}`} className="text-lg font-semibold text-blue-600 hover:text-blue-700">
+{CONTACT_EMAIL}
+</a>
+</dd>
+</div>
+</dl>
 </div>
 </div>
 </section>
