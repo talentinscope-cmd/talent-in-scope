@@ -6,6 +6,8 @@ import useTurnstile from './useTurnstile.js';
 
 const CONTACT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact`;
 
+const CONTACT_EMAIL = 'hello@talentinscope.com';
+
 const translations = {
 en: {
 hero: {
@@ -45,6 +47,10 @@ items: [
 'Simple monthly reports - no complex dashboards to learn',
 'Private and secure - your data is never shared'
 ]
+},
+about: {
+title: 'Nobody leaves overnight.',
+description: 'First come the small signals. Most companies only notice them once the resignation letter lands. We wanted to change that. Talent In Scope shows you the signals in time, and keeps employee privacy protected.'
 },
 contact: {
 title: 'Get Started',
@@ -106,6 +112,10 @@ items: [
 'Basit aylık raporlar - öğrenilecek karmaşık panel yok',
 'Özel ve güvenli - verileriniz asla paylaşılmaz'
 ]
+},
+about: {
+title: 'Kimse bir günde gitmez.',
+description: 'Önce küçük sinyaller gelir. Çoğu şirket onları istifa mektubu masaya gelince fark eder. Biz daha erken fark edilsin istedik. Talent In Scope sinyalleri zamanında gösterir, çalışanların gizliliğini de korur.'
 },
 contact: {
 title: 'Başlayın',
@@ -289,6 +299,21 @@ return (
 );
 })}
 </div>
+</div>
+</section>
+
+{/* About Section */}
+<section id="about" className="py-24 bg-slate-50 border-t border-slate-200">
+<div className="max-w-3xl mx-auto px-6 text-center">
+<h2 className="text-4xl font-bold text-slate-900 mb-6">
+{t.about.title}
+</h2>
+<p className="text-xl text-slate-600 leading-relaxed mb-8">
+{t.about.description}
+</p>
+<a href={`mailto:${CONTACT_EMAIL}`} className="text-lg font-semibold text-blue-600 hover:text-blue-700">
+{CONTACT_EMAIL}
+</a>
 </div>
 </section>
 
