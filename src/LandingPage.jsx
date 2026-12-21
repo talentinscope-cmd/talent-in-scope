@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { TrendingUp, BarChart3, Shield, Globe, ArrowRight, Check } from 'lucide-react';
+import React, { useState } from 'react';
+import { TrendingUp, BarChart3, Shield, ArrowRight, Check } from 'lucide-react';
 import ProductTour from './ProductTour.jsx';
+import LanguageMenu from './LanguageMenu.jsx';
 import useTurnstile from './useTurnstile.js';
 
 const CONTACT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact`;
@@ -130,14 +131,7 @@ copyright: '© 2025 Talent In Scope. Tüm hakları saklıdır.'
 }
 };
 
-export default function LandingPage({ onAccessDashboard }) {
-const [language, setLanguage] = useState(() => {
-const saved = localStorage.getItem('language');
-if (saved) return saved;
-const browserLang = navigator.language.toLowerCase();
-return browserLang.startsWith('tr') ? 'tr' : 'en';
-});
-
+export default function LandingPage({ onAccessDashboard, language, setLanguage }) {
 // Contact form state
 const [email, setEmail] = useState('');
 const [companyUrl, setCompanyUrl] = useState('');
@@ -148,10 +142,6 @@ const [honeypot, setHoneypot] = useState('');
 const { containerRef: turnstileRef, token: turnstileToken, status: turnstileStatus, errorCode: turnstileError, reset: resetTurnstile } = useTurnstile(language);
 
 const t = translations[language];
-
-useEffect(() => {
-localStorage.setItem('language', language);
-}, [language]);
 
 const handleContactSubmit = async (e) => {
 e.preventDefault();
@@ -217,13 +207,7 @@ return (
 <span className="text-2xl font-bold text-slate-900">Talent In Scope</span>
 </div>
 <div className="flex items-center gap-4">
-<button
-onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')}
-className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:text-slate-900 transition-colors"
->
-<Globe className="w-4 h-4" />
-{language === 'en' ? 'EN' : 'TR'}
-</button>
+<LanguageMenu language={language} onChange={setLanguage} buttonClassName="px-3 py-2 text-slate-600 hover:text-slate-900 transition-colors" />
 <button
 onClick={onAccessDashboard}
 className="px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-medium hover:from-blue-700 hover:to-indigo-700 transition-all shadow-sm hover:shadow-md"

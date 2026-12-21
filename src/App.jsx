@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { createClient } from '@supabase/supabase-js';
-import { TrendingUp, TrendingDown, Users, AlertCircle, Calendar, Download, LogOut, Globe } from 'lucide-react';
+import { TrendingUp, TrendingDown, Users, AlertCircle, Calendar, Download, LogOut } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import LandingPage from './LandingPage.jsx';
+import LanguageMenu from './LanguageMenu.jsx';
 
 // Initialize Supabase
 const supabase = createClient(
@@ -488,7 +489,7 @@ function App() {
 
   // Show landing page first
   if (showLanding && !isAuthenticated) {
-    return <LandingPage onAccessDashboard={() => {
+    return <LandingPage language={language} setLanguage={setLanguage} onAccessDashboard={() => {
       setShowLanding(false);
       // Add to browser history so back button works
       window.history.pushState({ page: 'login' }, '', window.location.pathname);
@@ -500,13 +501,7 @@ function App() {
     return (
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center p-4">
         <div className="absolute top-4 right-4">
-          <button
-            onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')}
-            className="flex items-center gap-2 px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow text-sm font-medium text-slate-700"
-          >
-            <Globe className="w-4 h-4" />
-            {language === 'en' ? 'EN' : 'TR'}
-          </button>
+          <LanguageMenu language={language} onChange={setLanguage} buttonClassName="px-4 py-2 bg-white rounded-lg shadow-sm hover:shadow-md transition-shadow font-medium text-slate-700" />
         </div>
 
         <div className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-md">
@@ -655,13 +650,7 @@ function App() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button
-                onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:text-slate-900"
-              >
-                <Globe className="w-4 h-4" />
-                {language === 'en' ? 'EN' : 'TR'}
-              </button>
+              <LanguageMenu language={language} onChange={setLanguage} buttonClassName="px-3 py-2 text-slate-600 hover:text-slate-900" />
               <button
                 onClick={handleSignOut}
                 className="px-4 py-2 text-sm text-slate-600 hover:text-slate-900 flex items-center gap-2"
@@ -1007,13 +996,7 @@ function DepartmentDetail({
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <button
-                onClick={() => setLanguage(language === 'en' ? 'tr' : 'en')}
-                className="flex items-center gap-2 px-3 py-2 text-sm text-slate-600 hover:text-slate-900"
-              >
-                <Globe className="w-4 h-4" />
-                {language === 'en' ? 'EN' : 'TR'}
-              </button>
+              <LanguageMenu language={language} onChange={setLanguage} buttonClassName="px-3 py-2 text-slate-600 hover:text-slate-900" />
               <button
                 onClick={handleSignOut}
                 className="px-4 py-2 text-sm text-slate-600 hover:text-slate-900 flex items-center gap-2"
