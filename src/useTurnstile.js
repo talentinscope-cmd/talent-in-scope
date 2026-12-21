@@ -1,10 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 // Cloudflare Turnstile (invisible unless Cloudflare decides to show a check).
-// Site key is public. Without VITE_TURNSTILE_SITE_KEY we fall back to
-// Cloudflare's "always passes" test key, which the server rejects unless it
-// is also configured with the matching test secret, so this fails closed.
-const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || '1x00000000000000000000AA';
+// The site key is public. On localhost we use Cloudflare's "always passes"
+// test key, which the server rejects unless it also has the test secret.
+const PROD_SITE_KEY = '0x4AAAAAAG7TzRmV_L8TuMRh';
+const TEST_SITE_KEY = '1x00000000000000000000AA';
+const isLocal = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY || (isLocal ? TEST_SITE_KEY : PROD_SITE_KEY);
 const SCRIPT_SRC = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
 
 let scriptPromise;
