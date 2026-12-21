@@ -489,7 +489,7 @@ function App() {
 
   // Show landing page first
   if (showLanding && !isAuthenticated) {
-    return <LandingPage onAccessDashboard={() => {
+    return <LandingPage language={language} setLanguage={setLanguage} onAccessDashboard={() => {
       setShowLanding(false);
       // Add to browser history so back button works
       window.history.pushState({ page: 'login' }, '', window.location.pathname);

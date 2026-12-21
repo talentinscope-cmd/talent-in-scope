@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { TrendingUp, BarChart3, Shield, ArrowRight, Check } from 'lucide-react';
 import ProductTour from './ProductTour.jsx';
 import LanguageMenu from './LanguageMenu.jsx';
@@ -131,14 +131,7 @@ copyright: '© 2025 Talent In Scope. Tüm hakları saklıdır.'
 }
 };
 
-export default function LandingPage({ onAccessDashboard }) {
-const [language, setLanguage] = useState(() => {
-const saved = localStorage.getItem('language');
-if (saved) return saved;
-const browserLang = navigator.language.toLowerCase();
-return browserLang.startsWith('tr') ? 'tr' : 'en';
-});
-
+export default function LandingPage({ onAccessDashboard, language, setLanguage }) {
 // Contact form state
 const [email, setEmail] = useState('');
 const [companyUrl, setCompanyUrl] = useState('');
@@ -149,10 +142,6 @@ const [honeypot, setHoneypot] = useState('');
 const { containerRef: turnstileRef, token: turnstileToken, status: turnstileStatus, errorCode: turnstileError, reset: resetTurnstile } = useTurnstile(language);
 
 const t = translations[language];
-
-useEffect(() => {
-localStorage.setItem('language', language);
-}, [language]);
 
 const handleContactSubmit = async (e) => {
 e.preventDefault();
