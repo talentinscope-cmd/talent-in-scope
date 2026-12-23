@@ -1,15 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { createClient } from '@supabase/supabase-js';
 import { TrendingUp, TrendingDown, Users, AlertCircle, Calendar, Download, LogOut } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
 import LandingPage from './LandingPage.jsx';
 import LanguageMenu from './LanguageMenu.jsx';
 
-// Initialize Supabase
-const supabase = createClient(
-  import.meta.env.VITE_SUPABASE_URL,
-  import.meta.env.VITE_SUPABASE_ANON_KEY
-);
+// Shared Supabase client (one GoTrueClient per page).
+import { supabase } from './supabaseClient.js';
 
 // Translations
 const translations = {
