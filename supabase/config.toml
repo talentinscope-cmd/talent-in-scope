@@ -2,3 +2,7 @@
 # its own checks (Turnstile + rate limit), so it must not require a user JWT.
 [functions.contact]
 verify_jwt = false
+
+# Tracked presentation viewer: public, checks the link token itself.
+[functions.deck]
+verify_jwt = false
