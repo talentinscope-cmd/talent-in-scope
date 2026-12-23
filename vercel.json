@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/sunum/:token", "destination": "/index.html" },
-    { "source": "/sunum-yonetim", "destination": "/index.html" }
+    { "source": "/sunum/:token/", "destination": "/index.html" },
+    { "source": "/sunum-yonetim", "destination": "/index.html" },
+    { "source": "/sunum-yonetim/", "destination": "/index.html" }
   ]
 }
