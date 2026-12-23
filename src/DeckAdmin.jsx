@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Copy, Check, Upload, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
-import { supabase } from './supabaseClient.js';
+import { supabase, openedFromRecoveryLink } from './supabaseClient.js';
 import { pdfjs } from './pdf.js';
 
 const input = 'w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
@@ -22,11 +22,81 @@ function linkUrl(token) {
   return `${window.location.origin}/sunum/${token}`;
 }
 
+function ForgotPassword({ onBack }) {
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/sunum-yonetim`,
+    });
+    setBusy(false);
+    if (err) setError('E-posta gönderilemedi. Biraz sonra tekrar deneyin.');
+    else setSent(true);
+  };
+
+  return (
+    <form onSubmit={submit} className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm space-y-4">
+      <h1 className="text-lg font-semibold text-slate-900">Şifre sıfırlama</h1>
+      {sent ? (
+        <p className="text-sm text-slate-700">
+          Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderildi. E-postadaki bağlantıya tıklayınca bu sayfada yeni şifreni belirleyebilirsin.
+        </p>
+      ) : (
+        <>
+          {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{error}</div>}
+          <input className={input} type="email" placeholder="E-posta" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <button className={`${button} w-full`} disabled={busy}>{busy ? 'Gönderiliyor…' : 'Sıfırlama bağlantısı gönder'}</button>
+        </>
+      )}
+      <button type="button" onClick={onBack} className="text-sm text-blue-600 hover:text-blue-800">Girişe dön</button>
+    </form>
+  );
+}
+
+function SetPassword({ onDone, onCancel }) {
+  const [password, setPassword] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (password.length < 8) { setError('Şifre en az 8 karakter olmalı.'); return; }
+    if (password !== repeat) { setError('Şifreler aynı değil.'); return; }
+    setBusy(true);
+    setError('');
+    const { error: err } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (err) setError('Şifre kaydedilemedi. Sıfırlama bağlantısını yeniden isteyip tekrar deneyin.');
+    else onDone();
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <form onSubmit={submit} className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm space-y-4">
+        <h1 className="text-lg font-semibold text-slate-900">Yeni şifre belirle</h1>
+        {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{error}</div>}
+        <input className={input} type="password" placeholder="Yeni şifre (en az 8 karakter)" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+        <input className={input} type="password" placeholder="Yeni şifre (tekrar)" value={repeat} onChange={(e) => setRepeat(e.target.value)} autoComplete="new-password" required />
+        <button className={`${button} w-full`} disabled={busy}>{busy ? 'Kaydediliyor…' : 'Şifreyi kaydet'}</button>
+        {onCancel && <button type="button" onClick={onCancel} className="text-sm text-slate-600 hover:text-slate-900">Vazgeç</button>}
+      </form>
+    </div>
+  );
+}
+
 function Login({ onDone }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -37,6 +107,14 @@ function Login({ onDone }) {
     if (err) setError('Giriş yapılamadı. E-posta ve şifreyi kontrol edin.');
     else onDone();
   };
+
+  if (forgot) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <ForgotPassword onBack={() => setForgot(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
@@ -49,6 +127,7 @@ function Login({ onDone }) {
         <input className={input} type="email" placeholder="E-posta" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input className={input} type="password" placeholder="Şifre" value={password} onChange={(e) => setPassword(e.target.value)} required />
         <button className={`${button} w-full`} disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
+        <button type="button" onClick={() => setForgot(true)} className="text-sm text-blue-600 hover:text-blue-800">Şifremi unuttum</button>
       </form>
     </div>
   );
@@ -240,7 +319,7 @@ function LinkRow({ link, onToggle }) {
 }
 
 export default function DeckAdmin() {
-  const [state, setState] = useState('checking'); // checking | login | denied | ready
+  const [state, setState] = useState(openedFromRecoveryLink ? 'recovery' : 'checking'); // checking | login | recovery | password | denied | ready
   const [documents, setDocuments] = useState([]);
   const [links, setLinks] = useState([]);
   const [error, setError] = useState('');
@@ -274,8 +353,11 @@ export default function DeckAdmin() {
     meta.content = 'noindex, nofollow';
     document.head.appendChild(meta);
     document.title = 'Sunum yönetimi · Talent In Scope';
-    check();
-    return () => meta.remove();
+    if (!openedFromRecoveryLink) check();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') setState('recovery');
+    });
+    return () => { meta.remove(); sub.subscription.unsubscribe(); };
   }, [check]);
 
   const toggle = async (link) => {
@@ -292,6 +374,8 @@ export default function DeckAdmin() {
 
   if (state === 'checking') return <div className="min-h-screen bg-slate-50" />;
   if (state === 'login') return <Login onDone={check} />;
+  if (state === 'recovery') return <SetPassword onDone={check} />;
+  if (state === 'password') return <SetPassword onDone={() => setState('ready')} onCancel={() => setState('ready')} />;
   if (state === 'denied') {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 p-6 text-center">
@@ -309,9 +393,12 @@ export default function DeckAdmin() {
             <img src="/logo.png" alt="" className="w-8 h-8 rounded-lg" />
             <span className="font-semibold text-slate-900">Sunum yönetimi</span>
           </div>
-          <button onClick={signOut} className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
-            <LogOut className="w-4 h-4" /> Çıkış
-          </button>
+          <div className="flex items-center gap-4">
+            <button onClick={() => setState('password')} className="text-sm text-slate-600 hover:text-slate-900">Şifre değiştir</button>
+            <button onClick={signOut} className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
+              <LogOut className="w-4 h-4" /> Çıkış
+            </button>
+          </div>
         </div>
       </header>
 
