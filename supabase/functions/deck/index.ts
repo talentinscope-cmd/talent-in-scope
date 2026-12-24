@@ -3,12 +3,15 @@
 // POST (body is JSON, sent as text/plain so the browser skips the CORS
 // preflight and navigator.sendBeacon / fetch keepalive work on page close):
 //
-//   { action: "open", token }                     -> { viewId, url, title }
-//   { action: "ping", viewId, page, seconds }      -> { ok: true }
+//   { action: "open", token, own }                 -> { viewId, url, title }
+//   { action: "ping", viewId, page, seconds, human } -> { ok: true }
 //
 // "open" checks that the link is active, records a view and returns a
 // 10-minute signed URL for the PDF in the private `decks` bucket.
-// "ping" adds up to 60 seconds to a page of an open view.
+// `own` is a boolean from pages that also report `human`: it marks the admin's
+// own visits.
+// "ping" adds up to 60 seconds to a page of an open view. `human` is true once
+// the page has seen real mouse, touch, wheel or keyboard input.
 //
 // Secrets: IP_HASH_SALT (optional, defaults to the service role key).
 // SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY are provided by the platform.
@@ -50,7 +53,7 @@ const supabase = createClient(
   { auth: { persistSession: false } },
 );
 
-async function open(req: Request, token: unknown) {
+async function open(req: Request, token: unknown, own: unknown) {
   if (typeof token !== "string" || !TOKEN_RE.test(token)) return json(404, { error: "not_found" });
 
   const salt = Deno.env.get("IP_HASH_SALT") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -88,7 +91,14 @@ async function open(req: Request, token: unknown) {
   const ua = (req.headers.get("user-agent") ?? "").slice(0, 500) || null;
   const { data: view, error: viewErr } = await supabase
     .from("deck_views")
-    .insert({ link_id: link.id, user_agent: ua, ip_hash: ipHash })
+    .insert({
+      link_id: link.id,
+      user_agent: ua,
+      ip_hash: ipHash,
+      is_own: own === true,
+      // Pages loaded before input was measured send no `own`: leave unknown.
+      human_input: typeof own === "boolean" ? false : null,
+    })
     .select("id")
     .single();
   if (viewErr) {
@@ -99,7 +109,7 @@ async function open(req: Request, token: unknown) {
   return json(200, { viewId: view.id, url: signed.signedUrl, title: doc.title });
 }
 
-async function ping(viewId: unknown, page: unknown, seconds: unknown) {
+async function ping(viewId: unknown, page: unknown, seconds: unknown, human: unknown) {
   if (typeof viewId !== "string" || !UUID_RE.test(viewId)) return json(400, { error: "bad_request" });
   const p = Number(page);
   const s = Number(seconds);
@@ -109,7 +119,7 @@ async function ping(viewId: unknown, page: unknown, seconds: unknown) {
 
   const { data: view } = await supabase
     .from("deck_views")
-    .select("started_at")
+    .select("started_at, human_input")
     .eq("id", viewId)
     .maybeSingle();
   if (!view || Date.now() - new Date(view.started_at).getTime() > VIEW_MAX_AGE_MS) {
@@ -124,6 +134,14 @@ async function ping(viewId: unknown, page: unknown, seconds: unknown) {
   if (error) {
     console.error("track failed", error);
     return json(500, { error: "server_error" });
+  }
+
+  if (human === true && view.human_input === false) {
+    const { error: humanErr } = await supabase
+      .from("deck_views")
+      .update({ human_input: true })
+      .eq("id", viewId);
+    if (humanErr) console.error("human_input update failed", humanErr);
   }
   return json(200, { ok: true });
 }
@@ -141,7 +159,7 @@ Deno.serve(async (req) => {
     return json(400, { error: "bad_request" });
   }
 
-  if (body.action === "open") return open(req, body.token);
-  if (body.action === "ping") return ping(body.viewId, body.page, body.seconds);
+  if (body.action === "open") return open(req, body.token, body.own);
+  if (body.action === "ping") return ping(body.viewId, body.page, body.seconds, body.human);
   return json(400, { error: "bad_request" });
 });
