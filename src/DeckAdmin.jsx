@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Copy, Check, Upload, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
 import { supabase, openedFromRecoveryLink } from './supabaseClient.js';
 import { pdfjs } from './pdf.js';
+import { classifyViews } from './deckViews.js';
+import { markOwnBrowser } from './deckOwner.js';
 
 const input = 'w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 const button = 'px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50';
@@ -276,11 +278,25 @@ function ViewDetails({ view, pageCount }) {
   );
 }
 
-function LinkRow({ link, onToggle }) {
+function ViewGroup({ title, views, pageCount }) {
+  if (!views.length) return null;
+  return (
+    <div className="pl-4 pt-2">
+      <div className="text-xs font-semibold text-slate-700">{title}</div>
+      {views.map((v) => <ViewDetails key={v.id} view={v} pageCount={pageCount} />)}
+    </div>
+  );
+}
+
+function LinkRow({ link, kinds, onToggle }) {
   const [open, setOpen] = useState(false);
   const views = [...(link.deck_views || [])].sort((a, b) => b.started_at.localeCompare(a.started_at));
-  const totalSec = views.reduce((s, v) => s + v.total_seconds, 0);
-  const last = views[0]?.started_at;
+  const readers = views.filter((v) => kinds.get(v.id) === 'person');
+  const auto = views.filter((v) => kinds.get(v.id) === 'auto');
+  const own = views.filter((v) => kinds.get(v.id) === 'own');
+  const totalSec = readers.reduce((s, v) => s + v.total_seconds, 0);
+  const last = readers[0]?.started_at;
+  const pageCount = link.deck_documents?.page_count;
   const url = linkUrl(link.token);
 
   return (
@@ -297,7 +313,11 @@ function LinkRow({ link, onToggle }) {
           </button>
         </td>
         <td className="py-3 pr-3 text-sm text-slate-600">{link.deck_documents?.title}</td>
-        <td className="py-3 pr-3 text-sm">{views.length}</td>
+        <td className="py-3 pr-3 text-sm">
+          {readers.length}
+          {auto.length > 0 && <span className="block text-xs text-slate-400">+{auto.length} otomatik tarama</span>}
+          {own.length > 0 && <span className="block text-xs text-slate-400">+{own.length} senin</span>}
+        </td>
         <td className="py-3 pr-3 text-sm">{fmtDuration(totalSec)}</td>
         <td className="py-3 pr-3 text-sm">{fmtDate(last)}</td>
         <td className="py-3 pr-3 text-sm space-y-1">
@@ -310,7 +330,9 @@ function LinkRow({ link, onToggle }) {
       {open && (
         <tr>
           <td colSpan={6} className="pb-3">
-            {views.map((v) => <ViewDetails key={v.id} view={v} pageCount={link.deck_documents?.page_count} />)}
+            <ViewGroup title="Okuyucu" views={readers} pageCount={pageCount} />
+            <ViewGroup title="Muhtemelen otomatik tarama" views={auto} pageCount={pageCount} />
+            <ViewGroup title="Senin ziyaretlerin" views={own} pageCount={pageCount} />
           </td>
         </tr>
       )}
@@ -329,7 +351,7 @@ export default function DeckAdmin() {
       supabase.from('deck_documents').select('id, title, page_count, created_at').order('created_at', { ascending: false }),
       supabase
         .from('deck_links')
-        .select('id, token, recipient_name, recipient_company, note, active, created_at, deck_documents ( title, page_count ), deck_views ( id, started_at, total_seconds, max_page, deck_view_pages ( page, seconds ) )')
+        .select('id, token, recipient_name, recipient_company, note, active, created_at, deck_documents ( title, page_count ), deck_views ( id, started_at, total_seconds, max_page, user_agent, ip_hash, is_own, human_input, deck_view_pages ( page, seconds ) )')
         .order('created_at', { ascending: false }),
     ]);
     if (e1 || e2) { setError('Veriler yüklenemedi.'); return; }
@@ -343,6 +365,7 @@ export default function DeckAdmin() {
     if (!session) { setState('login'); return; }
     const { data: isAdmin } = await supabase.rpc('is_deck_admin');
     if (!isAdmin) { setState('denied'); return; }
+    markOwnBrowser();
     setState('ready');
     load();
   }, [load]);
@@ -367,10 +390,11 @@ export default function DeckAdmin() {
 
   const signOut = async () => { await supabase.auth.signOut(); setState('login'); };
 
+  const kinds = useMemo(() => classifyViews(links), [links]);
   const stats = useMemo(() => {
-    const opened = links.filter((l) => (l.deck_views || []).length).length;
+    const opened = links.filter((l) => (l.deck_views || []).some((v) => kinds.get(v.id) === 'person')).length;
     return { total: links.length, opened };
-  }, [links]);
+  }, [links, kinds]);
 
   if (state === 'checking') return <div className="min-h-screen bg-slate-50" />;
   if (state === 'login') return <Login onDone={check} />;
@@ -412,9 +436,12 @@ export default function DeckAdmin() {
         <section className="bg-white rounded-xl border border-slate-200 p-5">
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="font-semibold text-slate-900">Linkler</h2>
-            <span className="text-sm text-slate-500">{stats.opened} / {stats.total} link açıldı</span>
+            <span className="text-sm text-slate-500">{stats.opened} / {stats.total} link okuyucu tarafından açıldı</span>
           </div>
           <div className="overflow-x-auto">
+            <p className="text-xs text-slate-500 mb-3">
+              Süre ve son açılma yalnızca okuyucuları sayar. Otomatik tarama, e-posta güvenlik sistemlerinin linki kontrol etmesidir ve tahminle ayrılır.
+            </p>
             <table className="w-full text-left">
               <thead>
                 <tr className="text-xs uppercase text-slate-500">
@@ -427,7 +454,7 @@ export default function DeckAdmin() {
                 </tr>
               </thead>
               <tbody>
-                {links.map((l) => <LinkRow key={l.id} link={l} onToggle={toggle} />)}
+                {links.map((l) => <LinkRow key={l.id} link={l} kinds={kinds} onToggle={toggle} />)}
                 {!links.length && (
                   <tr><td colSpan={6} className="py-6 text-center text-sm text-slate-500">Henüz link yok.</td></tr>
                 )}
