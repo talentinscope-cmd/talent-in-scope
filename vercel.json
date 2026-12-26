@@ -3,6 +3,8 @@
     { "source": "/tur", "destination": "/index.html" },
     { "source": "/tur/", "destination": "/index.html" },
     { "source": "/sunum/:token", "destination": "/index.html" },
-    { "source": "/sunum-yonetim", "destination": "/index.html" }
+    { "source": "/sunum-yonetim", "destination": "/index.html" },
+    { "source": "/aydinlatma-metni", "destination": "/index.html" },
+    { "source": "/privacy-notice", "destination": "/index.html" }
   ]
 }
