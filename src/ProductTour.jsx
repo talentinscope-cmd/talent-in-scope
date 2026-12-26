@@ -26,6 +26,7 @@ const COPY = {
   tr: {
     badge: 'Ürün Turu',
     title: 'Paneli 1 dakikada keşfedin',
+    intro: ', hangi ekiplerinizde ayrılma riskinin arttığını istifa gelmeden önce gösterir.',
     subtitle: 'Talent In Scope panelinin öne çıkan bölümlerini adım adım inceleyin.',
     step: 'Adım',
     of: '/',
@@ -36,7 +37,6 @@ const COPY = {
     hotspot: 'Sonraki adıma geç',
     steps: [
       {
-        intro: ', hangi ekiplerinizde ayrılma riskinin arttığını istifa gelmeden önce gösterir.',
         title: 'Dönem seçin ve karşılaştırın',
         text: 'İncelemek istediğiniz ayı seçin, herhangi bir önceki ayla yan yana karşılaştırın. Veriler her ay güncellenir.'
       },
@@ -65,6 +65,7 @@ const COPY = {
   en: {
     badge: 'Product Tour',
     title: 'Explore the dashboard in 1 minute',
+    intro: ' shows you which teams have a rising attrition risk before anyone resigns.',
     subtitle: 'Walk through the key parts of the Talent In Scope dashboard step by step.',
     step: 'Step',
     of: '/',
@@ -75,7 +76,6 @@ const COPY = {
     hotspot: 'Go to next step',
     steps: [
       {
-        intro: ' shows you which teams have a rising attrition risk before anyone resigns.',
         title: 'Pick a period and compare',
         text: 'Choose the month you want to review and compare it side by side with any earlier month. Data is refreshed monthly.'
       },
@@ -211,6 +211,12 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
     if (Math.abs(dx) > 40) goTo(index + (dx < 0 ? 1 : -1), 'swipe');
   };
 
+  const intro = (
+    <>
+      <strong className="font-semibold text-slate-900">Talent In Scope</strong>
+      {t.intro}
+    </>
+  );
   const layout = layoutFor(step, isSmall);
   const [bx, by, bw, bh] = step.box;
 
@@ -223,7 +229,9 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
             {t.badge}
           </div>
           <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">{t.title}</h2>
-          <p className="text-lg md:text-xl text-slate-600">{t.subtitle}</p>
+          {/* Below lg the step panel sits under the screenshot, so the intro goes here to be seen first. */}
+          <p className="lg:hidden text-lg md:text-xl text-slate-600">{intro}</p>
+          <p className="hidden lg:block text-xl text-slate-600">{t.subtitle}</p>
         </div>
 
         <div
@@ -299,11 +307,8 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
               {t.step} {index + 1} {t.of} {STEPS.length}
             </div>
             <div aria-live="polite" className="flex-1">
-              {copy.intro && (
-                <p className="mb-5 pb-5 border-b border-slate-200 text-slate-700 leading-relaxed">
-                  <strong className="font-semibold text-slate-900">Talent In Scope</strong>
-                  {copy.intro}
-                </p>
+              {index === 0 && (
+                <p className="hidden lg:block mb-5 pb-5 border-b border-slate-200 text-slate-700 leading-relaxed">{intro}</p>
               )}
               <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-3">{copy.title}</h3>
               <p className="text-slate-600 leading-relaxed">{copy.text}</p>
