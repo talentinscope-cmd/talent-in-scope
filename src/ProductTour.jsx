@@ -26,6 +26,7 @@ const COPY = {
   tr: {
     badge: 'Ürün Turu',
     title: 'Paneli 1 dakikada keşfedin',
+    intro: ', hangi ekiplerinizde ayrılma riskinin arttığını istifa gelmeden önce gösterir.',
     subtitle: 'Talent In Scope panelinin öne çıkan bölümlerini adım adım inceleyin.',
     step: 'Adım',
     of: '/',
@@ -41,11 +42,11 @@ const COPY = {
       },
       {
         title: 'Temel göstergeler tek bakışta',
-        text: 'Toplam çalışan sayınızı, fırsatlara açık çalışan oranınızı ve sektör ortalamasını, önceki aya göre değişimiyle birlikte görün.'
+        text: 'Toplam çalışan sayınızı, ayrılma riski oranınızı ve sektör ortalamasını, önceki aya göre değişimiyle birlikte görün.'
       },
       {
         title: 'Trendi sektörle kıyaslayın',
-        text: 'Şirketinizin fırsatlara açıklık oranı ile sektör ortalamasını aylar boyunca aynı grafikte takip edin. Sapmaları erken fark edin.'
+        text: 'Şirketinizin ayrılma riski oranı ile sektör ortalamasını aylar boyunca aynı grafikte takip edin. Sapmaları erken fark edin.'
       },
       {
         title: 'Riskli fonksiyonları belirleyin',
@@ -64,6 +65,7 @@ const COPY = {
   en: {
     badge: 'Product Tour',
     title: 'Explore the dashboard in 1 minute',
+    intro: ' shows you which teams have a rising attrition risk before anyone resigns.',
     subtitle: 'Walk through the key parts of the Talent In Scope dashboard step by step.',
     step: 'Step',
     of: '/',
@@ -79,11 +81,11 @@ const COPY = {
       },
       {
         title: 'Key metrics at a glance',
-        text: 'See your total headcount, the share of employees open to opportunities and the industry average, each with its change from last month.'
+        text: 'See your total headcount, your attrition risk rate and the industry average, each with its change from last month.'
       },
       {
         title: 'Benchmark the trend',
-        text: 'Track your company\'s open-to-opportunities rate against the industry average month by month on one chart. Spot deviations early.'
+        text: 'Track your company\'s attrition risk rate against the industry average month by month on one chart. Spot deviations early.'
       },
       {
         title: 'Find at-risk functions',
@@ -209,6 +211,12 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
     if (Math.abs(dx) > 40) goTo(index + (dx < 0 ? 1 : -1), 'swipe');
   };
 
+  const intro = (
+    <>
+      <strong className="font-semibold text-slate-900">Talent In Scope</strong>
+      {t.intro}
+    </>
+  );
   const layout = layoutFor(step, isSmall);
   const [bx, by, bw, bh] = step.box;
 
@@ -221,7 +229,9 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
             {t.badge}
           </div>
           <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">{t.title}</h2>
-          <p className="text-lg md:text-xl text-slate-600">{t.subtitle}</p>
+          {/* Below lg the step panel sits under the screenshot, so the intro goes here to be seen first. */}
+          <p className="lg:hidden text-lg md:text-xl text-slate-600">{intro}</p>
+          <p className="hidden lg:block text-xl text-slate-600">{t.subtitle}</p>
         </div>
 
         <div
@@ -232,7 +242,7 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
           aria-label={t.badge}
         >
           {/* Screenshot frame */}
-          <div className="rounded-2xl border border-slate-200 shadow-2xl overflow-hidden bg-slate-100">
+          <div className="self-start rounded-2xl border border-slate-200 shadow-2xl overflow-hidden bg-slate-100">
             <div className="flex items-center gap-1.5 px-4 py-2.5 bg-slate-50 border-b border-slate-200">
               <span className="w-3 h-3 rounded-full bg-red-300" />
               <span className="w-3 h-3 rounded-full bg-amber-300" />
@@ -297,6 +307,9 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
               {t.step} {index + 1} {t.of} {STEPS.length}
             </div>
             <div aria-live="polite" className="flex-1">
+              {index === 0 && (
+                <p className="hidden lg:block mb-5 pb-5 border-b border-slate-200 text-slate-700 leading-relaxed">{intro}</p>
+              )}
               <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-3">{copy.title}</h3>
               <p className="text-slate-600 leading-relaxed">{copy.text}</p>
             </div>
