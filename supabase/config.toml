@@ -6,3 +6,7 @@ verify_jwt = false
 # Tracked presentation viewer: public, checks the link token itself.
 [functions.deck]
 verify_jwt = false
+
+# Anonymous visit counter for /tur: public, accepts only fixed fields.
+[functions.tour]
+verify_jwt = false

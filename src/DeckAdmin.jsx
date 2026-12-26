@@ -1,7 +1,9 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Copy, Check, Upload, LogOut, ChevronDown, ChevronRight } from 'lucide-react';
-import { supabase } from './supabaseClient.js';
+import { supabase, openedFromRecoveryLink } from './supabaseClient.js';
 import { pdfjs } from './pdf.js';
+import { classifyViews } from './deckViews.js';
+import { markOwnBrowser } from './deckOwner.js';
 
 const input = 'w-full px-3 py-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500';
 const button = 'px-4 py-2 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:opacity-50';
@@ -22,11 +24,81 @@ function linkUrl(token) {
   return `${window.location.origin}/sunum/${token}`;
 }
 
+function ForgotPassword({ onBack }) {
+  const [email, setEmail] = useState('');
+  const [sent, setSent] = useState(false);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    const { error: err } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: `${window.location.origin}/sunum-yonetim`,
+    });
+    setBusy(false);
+    if (err) setError('E-posta gönderilemedi. Biraz sonra tekrar deneyin.');
+    else setSent(true);
+  };
+
+  return (
+    <form onSubmit={submit} className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm space-y-4">
+      <h1 className="text-lg font-semibold text-slate-900">Şifre sıfırlama</h1>
+      {sent ? (
+        <p className="text-sm text-slate-700">
+          Bu adres kayıtlıysa şifre sıfırlama bağlantısı gönderildi. E-postadaki bağlantıya tıklayınca bu sayfada yeni şifreni belirleyebilirsin.
+        </p>
+      ) : (
+        <>
+          {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{error}</div>}
+          <input className={input} type="email" placeholder="E-posta" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <button className={`${button} w-full`} disabled={busy}>{busy ? 'Gönderiliyor…' : 'Sıfırlama bağlantısı gönder'}</button>
+        </>
+      )}
+      <button type="button" onClick={onBack} className="text-sm text-blue-600 hover:text-blue-800">Girişe dön</button>
+    </form>
+  );
+}
+
+function SetPassword({ onDone, onCancel }) {
+  const [password, setPassword] = useState('');
+  const [repeat, setRepeat] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e) => {
+    e.preventDefault();
+    if (password.length < 8) { setError('Şifre en az 8 karakter olmalı.'); return; }
+    if (password !== repeat) { setError('Şifreler aynı değil.'); return; }
+    setBusy(true);
+    setError('');
+    const { error: err } = await supabase.auth.updateUser({ password });
+    setBusy(false);
+    if (err) setError('Şifre kaydedilemedi. Sıfırlama bağlantısını yeniden isteyip tekrar deneyin.');
+    else onDone();
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+      <form onSubmit={submit} className="bg-white rounded-2xl shadow-xl p-8 w-full max-w-sm space-y-4">
+        <h1 className="text-lg font-semibold text-slate-900">Yeni şifre belirle</h1>
+        {error && <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded-lg text-sm">{error}</div>}
+        <input className={input} type="password" placeholder="Yeni şifre (en az 8 karakter)" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="new-password" required />
+        <input className={input} type="password" placeholder="Yeni şifre (tekrar)" value={repeat} onChange={(e) => setRepeat(e.target.value)} autoComplete="new-password" required />
+        <button className={`${button} w-full`} disabled={busy}>{busy ? 'Kaydediliyor…' : 'Şifreyi kaydet'}</button>
+        {onCancel && <button type="button" onClick={onCancel} className="text-sm text-slate-600 hover:text-slate-900">Vazgeç</button>}
+      </form>
+    </div>
+  );
+}
+
 function Login({ onDone }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [forgot, setForgot] = useState(false);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -37,6 +109,14 @@ function Login({ onDone }) {
     if (err) setError('Giriş yapılamadı. E-posta ve şifreyi kontrol edin.');
     else onDone();
   };
+
+  if (forgot) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <ForgotPassword onBack={() => setForgot(false)} />
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
@@ -49,6 +129,7 @@ function Login({ onDone }) {
         <input className={input} type="email" placeholder="E-posta" value={email} onChange={(e) => setEmail(e.target.value)} required />
         <input className={input} type="password" placeholder="Şifre" value={password} onChange={(e) => setPassword(e.target.value)} required />
         <button className={`${button} w-full`} disabled={busy}>{busy ? 'Giriş yapılıyor…' : 'Giriş yap'}</button>
+        <button type="button" onClick={() => setForgot(true)} className="text-sm text-blue-600 hover:text-blue-800">Şifremi unuttum</button>
       </form>
     </div>
   );
@@ -197,11 +278,25 @@ function ViewDetails({ view, pageCount }) {
   );
 }
 
-function LinkRow({ link, onToggle }) {
+function ViewGroup({ title, views, pageCount }) {
+  if (!views.length) return null;
+  return (
+    <div className="pl-4 pt-2">
+      <div className="text-xs font-semibold text-slate-700">{title}</div>
+      {views.map((v) => <ViewDetails key={v.id} view={v} pageCount={pageCount} />)}
+    </div>
+  );
+}
+
+function LinkRow({ link, kinds, onToggle }) {
   const [open, setOpen] = useState(false);
   const views = [...(link.deck_views || [])].sort((a, b) => b.started_at.localeCompare(a.started_at));
-  const totalSec = views.reduce((s, v) => s + v.total_seconds, 0);
-  const last = views[0]?.started_at;
+  const readers = views.filter((v) => kinds.get(v.id) === 'person');
+  const auto = views.filter((v) => kinds.get(v.id) === 'auto');
+  const own = views.filter((v) => kinds.get(v.id) === 'own');
+  const totalSec = readers.reduce((s, v) => s + v.total_seconds, 0);
+  const last = readers[0]?.started_at;
+  const pageCount = link.deck_documents?.page_count;
   const url = linkUrl(link.token);
 
   return (
@@ -218,7 +313,11 @@ function LinkRow({ link, onToggle }) {
           </button>
         </td>
         <td className="py-3 pr-3 text-sm text-slate-600">{link.deck_documents?.title}</td>
-        <td className="py-3 pr-3 text-sm">{views.length}</td>
+        <td className="py-3 pr-3 text-sm">
+          {readers.length}
+          {auto.length > 0 && <span className="block text-xs text-slate-400">+{auto.length} otomatik tarama</span>}
+          {own.length > 0 && <span className="block text-xs text-slate-400">+{own.length} senin</span>}
+        </td>
         <td className="py-3 pr-3 text-sm">{fmtDuration(totalSec)}</td>
         <td className="py-3 pr-3 text-sm">{fmtDate(last)}</td>
         <td className="py-3 pr-3 text-sm space-y-1">
@@ -231,7 +330,9 @@ function LinkRow({ link, onToggle }) {
       {open && (
         <tr>
           <td colSpan={6} className="pb-3">
-            {views.map((v) => <ViewDetails key={v.id} view={v} pageCount={link.deck_documents?.page_count} />)}
+            <ViewGroup title="Okuyucu" views={readers} pageCount={pageCount} />
+            <ViewGroup title="Muhtemelen otomatik tarama" views={auto} pageCount={pageCount} />
+            <ViewGroup title="Senin ziyaretlerin" views={own} pageCount={pageCount} />
           </td>
         </tr>
       )}
@@ -240,7 +341,7 @@ function LinkRow({ link, onToggle }) {
 }
 
 export default function DeckAdmin() {
-  const [state, setState] = useState('checking'); // checking | login | denied | ready
+  const [state, setState] = useState(openedFromRecoveryLink ? 'recovery' : 'checking'); // checking | login | recovery | password | denied | ready
   const [documents, setDocuments] = useState([]);
   const [links, setLinks] = useState([]);
   const [error, setError] = useState('');
@@ -250,7 +351,7 @@ export default function DeckAdmin() {
       supabase.from('deck_documents').select('id, title, page_count, created_at').order('created_at', { ascending: false }),
       supabase
         .from('deck_links')
-        .select('id, token, recipient_name, recipient_company, note, active, created_at, deck_documents ( title, page_count ), deck_views ( id, started_at, total_seconds, max_page, deck_view_pages ( page, seconds ) )')
+        .select('id, token, recipient_name, recipient_company, note, active, created_at, deck_documents ( title, page_count ), deck_views ( id, started_at, total_seconds, max_page, user_agent, ip_hash, is_own, human_input, deck_view_pages ( page, seconds ) )')
         .order('created_at', { ascending: false }),
     ]);
     if (e1 || e2) { setError('Veriler yüklenemedi.'); return; }
@@ -264,6 +365,7 @@ export default function DeckAdmin() {
     if (!session) { setState('login'); return; }
     const { data: isAdmin } = await supabase.rpc('is_deck_admin');
     if (!isAdmin) { setState('denied'); return; }
+    markOwnBrowser();
     setState('ready');
     load();
   }, [load]);
@@ -274,8 +376,11 @@ export default function DeckAdmin() {
     meta.content = 'noindex, nofollow';
     document.head.appendChild(meta);
     document.title = 'Sunum yönetimi · Talent In Scope';
-    check();
-    return () => meta.remove();
+    if (!openedFromRecoveryLink) check();
+    const { data: sub } = supabase.auth.onAuthStateChange((event) => {
+      if (event === 'PASSWORD_RECOVERY') setState('recovery');
+    });
+    return () => { meta.remove(); sub.subscription.unsubscribe(); };
   }, [check]);
 
   const toggle = async (link) => {
@@ -285,13 +390,16 @@ export default function DeckAdmin() {
 
   const signOut = async () => { await supabase.auth.signOut(); setState('login'); };
 
+  const kinds = useMemo(() => classifyViews(links), [links]);
   const stats = useMemo(() => {
-    const opened = links.filter((l) => (l.deck_views || []).length).length;
+    const opened = links.filter((l) => (l.deck_views || []).some((v) => kinds.get(v.id) === 'person')).length;
     return { total: links.length, opened };
-  }, [links]);
+  }, [links, kinds]);
 
   if (state === 'checking') return <div className="min-h-screen bg-slate-50" />;
   if (state === 'login') return <Login onDone={check} />;
+  if (state === 'recovery') return <SetPassword onDone={check} />;
+  if (state === 'password') return <SetPassword onDone={() => setState('ready')} onCancel={() => setState('ready')} />;
   if (state === 'denied') {
     return (
       <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center gap-3 p-6 text-center">
@@ -309,9 +417,12 @@ export default function DeckAdmin() {
             <img src="/logo.png" alt="" className="w-8 h-8 rounded-lg" />
             <span className="font-semibold text-slate-900">Sunum yönetimi</span>
           </div>
-          <button onClick={signOut} className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
-            <LogOut className="w-4 h-4" /> Çıkış
-          </button>
+          <div className="flex items-center gap-4">
+            <button onClick={() => setState('password')} className="text-sm text-slate-600 hover:text-slate-900">Şifre değiştir</button>
+            <button onClick={signOut} className="inline-flex items-center gap-1 text-sm text-slate-600 hover:text-slate-900">
+              <LogOut className="w-4 h-4" /> Çıkış
+            </button>
+          </div>
         </div>
       </header>
 
@@ -325,9 +436,12 @@ export default function DeckAdmin() {
         <section className="bg-white rounded-xl border border-slate-200 p-5">
           <div className="flex items-baseline justify-between mb-3">
             <h2 className="font-semibold text-slate-900">Linkler</h2>
-            <span className="text-sm text-slate-500">{stats.opened} / {stats.total} link açıldı</span>
+            <span className="text-sm text-slate-500">{stats.opened} / {stats.total} link okuyucu tarafından açıldı</span>
           </div>
           <div className="overflow-x-auto">
+            <p className="text-xs text-slate-500 mb-3">
+              Süre ve son açılma yalnızca okuyucuları sayar. Otomatik tarama, e-posta güvenlik sistemlerinin linki kontrol etmesidir ve tahminle ayrılır.
+            </p>
             <table className="w-full text-left">
               <thead>
                 <tr className="text-xs uppercase text-slate-500">
@@ -340,7 +454,7 @@ export default function DeckAdmin() {
                 </tr>
               </thead>
               <tbody>
-                {links.map((l) => <LinkRow key={l.id} link={l} onToggle={toggle} />)}
+                {links.map((l) => <LinkRow key={l.id} link={l} kinds={kinds} onToggle={toggle} />)}
                 {!links.length && (
                   <tr><td colSpan={6} className="py-6 text-center text-sm text-slate-500">Henüz link yok.</td></tr>
                 )}

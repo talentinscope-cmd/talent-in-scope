@@ -1,6 +1,6 @@
 // Landing page contact form ("Bilgi Talep Et" / "Request Information").
 //
-// POST JSON { email, companyUrl?, profileUrl?, language?, website?, turnstileToken }
+// POST JSON { email, companyUrl?, profileUrl?, language?, website?, source?, turnstileToken }
 //
 // 1. Honeypot: `website` is a hidden field; if a bot fills it we pretend success.
 // 2. Cloudflare Turnstile token is verified server side (fails closed).
@@ -167,7 +167,6 @@ Deno.serve(async (req) => {
 
   if (!email || !EMAIL_RE.test(email)) return json(400, { error: "invalid_email" });
   if (companyUrl === undefined || profileUrl === undefined) return json(400, { error: "invalid_url" });
-  if (!companyUrl && !profileUrl) return json(400, { error: "link_required" });
   if (!token || token.length > 2048) return json(400, { error: "captcha_required" });
 
   const ip = clientIp(req);
@@ -205,6 +204,7 @@ Deno.serve(async (req) => {
       company_url: companyUrl,
       profile_url: profileUrl,
       language,
+      source: body.source === "tur" ? "tur" : null, // sent from the ad page /tur
       ip_hash: ipHash,
       user_agent: (req.headers.get("user-agent") ?? "").slice(0, 500) || null,
     })

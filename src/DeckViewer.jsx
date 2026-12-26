@@ -2,8 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { pdfjs } from './pdf.js';
 import { DECK_ENDPOINT } from './supabaseClient.js';
+import { isOwnBrowser } from './deckOwner.js';
 
 const PING_EVERY_MS = 15000;
+const SWIPE_MIN_PX = 40;
+const WHEEL_MIN_DELTA = 30;
+const WHEEL_QUIET_MS = 200; // a trackpad gesture ends after this long without events
+const INPUT_IGNORE_MS = 1000; // scanners fire synthetic input right after load
+const MOUSE_MOVES_NEEDED = 8;
 
 // Body is JSON sent as text/plain: a "simple" request, so no CORS preflight,
 // and keepalive lets the last ping go out while the tab is closing.
@@ -39,6 +45,7 @@ export default function DeckViewer({ token }) {
   const pageRef = useRef(1);
   const secondsRef = useRef(0); // visible seconds on the current page not yet sent
   const lastTickRef = useRef(null);
+  const humanRef = useRef(false); // real input seen, see the effect below
 
   useEffect(() => {
     const meta = document.createElement('meta');
@@ -53,7 +60,7 @@ export default function DeckViewer({ token }) {
     let cancelled = false;
     (async () => {
       try {
-        const res = await post({ action: 'open', token });
+        const res = await post({ action: 'open', token, own: isOwnBrowser() });
         if (res.status === 404) { setStatus('notfound'); return; }
         if (!res.ok) throw new Error(`open ${res.status}`);
         const data = await res.json();
@@ -89,7 +96,7 @@ export default function DeckViewer({ token }) {
     if (!viewId) return;
     secondsRef.current -= seconds;
     // A page opened briefly still counts as seen, with 0 seconds.
-    post({ action: 'ping', viewId, page: pageRef.current, seconds: Math.min(seconds, 60) }, keepalive)
+    post({ action: 'ping', viewId, page: pageRef.current, seconds: Math.min(seconds, 60), human: humanRef.current }, keepalive)
       .catch(() => {});
   }, [tick]);
 
@@ -133,6 +140,70 @@ export default function DeckViewer({ token }) {
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [goTo]);
+
+  // Real mouse, touch, wheel or keyboard input tells a reader from an e-mail
+  // security scanner.
+  useEffect(() => {
+    if (status !== 'ready') return;
+    const readyAt = Date.now();
+    let moves = 0;
+    const events = ['mousemove', 'touchstart', 'wheel', 'keydown'];
+    const stop = () => events.forEach((n) => window.removeEventListener(n, onInput));
+    const onInput = (e) => {
+      if (!e.isTrusted || Date.now() - readyAt < INPUT_IGNORE_MS) return;
+      if (e.type === 'mousemove') {
+        moves += 1;
+        if (moves < MOUSE_MOVES_NEEDED) return;
+      }
+      humanRef.current = true;
+      stop();
+      flush();
+    };
+    events.forEach((n) => window.addEventListener(n, onInput, { passive: true }));
+    return stop;
+  }, [status, flush]);
+
+  // While the reader has pinch-zoomed in, dragging pans the slide.
+  const [zoomed, setZoomed] = useState(false);
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const onResize = () => setZoomed(vv.scale > 1.05);
+    vv.addEventListener('resize', onResize);
+    return () => vv.removeEventListener('resize', onResize);
+  }, []);
+
+  // Swipe left or up for the next page, right or down for the previous one.
+  const touchRef = useRef(null);
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    touchRef.current = e.touches.length === 1 && !zoomed ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const onTouchEnd = (e) => {
+    const start = touchRef.current;
+    touchRef.current = null;
+    if (!start) return;
+    const dx = e.changedTouches[0].clientX - start.x;
+    const dy = e.changedTouches[0].clientY - start.y;
+    const d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+    if (Math.abs(d) >= SWIPE_MIN_PX) goTo(pageRef.current + (d < 0 ? 1 : -1));
+  };
+
+  // Mouse wheel and trackpad: one page per gesture, however long it is.
+  const wheelRef = useRef({ last: 0, sum: 0, turned: false });
+  const onWheel = (e) => {
+    if (e.ctrlKey) return; // browser zoom
+    const w = wheelRef.current;
+    const now = Date.now();
+    if (now - w.last > WHEEL_QUIET_MS) { w.sum = 0; w.turned = false; }
+    w.last = now;
+    // Firefox reports mouse wheels in lines, not pixels.
+    const unit = e.deltaMode === 0 ? 1 : 40;
+    w.sum += (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
+    if (w.turned || Math.abs(w.sum) < WHEEL_MIN_DELTA) return;
+    w.turned = true;
+    goTo(pageRef.current + (w.sum > 0 ? 1 : -1));
+  };
 
   // Re-render on resize.
   const [stageBox, setStageBox] = useState({ w: 0, h: 0 });
@@ -213,7 +284,7 @@ export default function DeckViewer({ token }) {
   const total = doc?.numPages ?? 0;
 
   return (
-    <div className="h-screen bg-slate-900 text-slate-100 flex flex-col select-none">
+    <div className="h-screen supports-[height:100dvh]:h-[100dvh] overscroll-none bg-slate-900 text-slate-100 flex flex-col select-none">
       <header className="flex items-center justify-between px-4 sm:px-6 py-3 border-b border-slate-800">
         <a href="https://talentinscope.com" target="_blank" rel="noopener noreferrer" className="flex items-center gap-2">
           <img src="/logo.png" alt="" className="w-8 h-8 rounded-lg" />
@@ -222,7 +293,15 @@ export default function DeckViewer({ token }) {
         <span className="hidden sm:block text-sm text-slate-400 truncate max-w-[50%]">{title}</span>
       </header>
 
-      <main ref={stageRef} className="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-6">
+      <main
+        ref={stageRef}
+        onTouchStart={onTouchStart}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={() => { touchRef.current = null; }}
+        onWheel={onWheel}
+        style={{ touchAction: zoomed ? 'auto' : 'pinch-zoom' }}
+        className="flex-1 min-h-0 flex items-center justify-center p-3 sm:p-6"
+      >
         {status === 'loading' ? (
           <div className="text-slate-400">Sunum yükleniyor…</div>
         ) : (

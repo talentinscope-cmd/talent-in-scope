@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { TrendingUp, BarChart3, Shield, ArrowRight, Check } from 'lucide-react';
 import ProductTour from './ProductTour.jsx';
+import { contactSource, isTourPath, startTourVisit } from './tourStats.js';
 import LanguageMenu from './LanguageMenu.jsx';
 import useTurnstile from './useTurnstile.js';
+import { NOTICE_LINK, NOTICE_PATHS } from './PrivacyNotice.jsx';
 
 const CONTACT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact`;
 
@@ -24,7 +26,7 @@ items: [
 {
 icon: 'TrendingUp',
 title: 'Real-Time Workforce Intelligence',
-description: 'View statistics on employees actively seeking opportunities, fed by multiple data sources, through comprehensive monthly reports.'
+description: 'View attrition risk statistics, fed by multiple data sources, through comprehensive monthly reports.'
 },
 {
 icon: 'BarChart3',
@@ -57,9 +59,9 @@ title: 'Get Started',
 subtitle: 'Request information to see how Talent In Scope can help your organization',
 emailLabel: 'Corporate Email',
 emailPlaceholder: 'you@company.com',
-companyLabel: 'Company LinkedIn Page',
+companyLabel: 'Company LinkedIn Page (optional)',
 companyPlaceholder: 'https://linkedin.com/company/your-company',
-profileLabel: 'Or Your LinkedIn Profile',
+profileLabel: 'Your LinkedIn Profile (optional)',
 profilePlaceholder: 'https://linkedin.com/in/your-profile',
 submitButton: 'Request Information',
 submitting: 'Sending...',
@@ -67,7 +69,8 @@ successMessage: 'Thank you! We\'ll be in touch soon.',
 errorMessage: 'Something went wrong. Please try again.',
 rateLimitedMessage: 'Too many requests. Please try again a bit later.',
 captchaLoading: 'Running a quick security check...',
-captchaError: 'The security check could not load. Please disable ad or script blockers and refresh the page.'
+captchaError: 'The security check could not load. Please disable ad or script blockers and refresh the page.',
+privacyText: 'Talent In Scope uses this information to answer your request. Details:'
 },
 footer: {
 tagline: 'Workforce Intelligence for Modern Companies',
@@ -89,7 +92,7 @@ items: [
 {
 icon: 'TrendingUp',
 title: 'Gerçek Zamanlı İş Gücü İstihbaratı',
-description: 'Kapsamlı aylık raporlarla farklı veri kaynaklarından beslenen aktif olarak iş arayan çalışan sayısı istatistiklerini görün.'
+description: 'Kapsamlı aylık raporlarla farklı veri kaynaklarından beslenen ayrılma riski istatistiklerini görün.'
 },
 {
 icon: 'BarChart3',
@@ -122,9 +125,9 @@ title: 'Başlayın',
 subtitle: 'Talent In Scope\'un organizasyonunuza nasıl yardımcı olabileceğini görmek için bilgi talep edin',
 emailLabel: 'Kurumsal E-posta',
 emailPlaceholder: 'siz@sirket.com',
-companyLabel: 'Şirket LinkedIn Sayfası',
+companyLabel: 'Şirket LinkedIn Sayfası (isteğe bağlı)',
 companyPlaceholder: 'https://linkedin.com/company/sirketiniz',
-profileLabel: 'Veya LinkedIn Profiliniz',
+profileLabel: 'LinkedIn Profiliniz (isteğe bağlı)',
 profilePlaceholder: 'https://linkedin.com/in/profiliniz',
 submitButton: 'Bilgi Talep Et',
 submitting: 'Gönderiliyor...',
@@ -132,7 +135,8 @@ successMessage: 'Teşekkürler! Kısa sürede sizinle iletişime geçeceğiz.',
 errorMessage: 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
 rateLimitedMessage: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.',
 captchaLoading: 'Kısa bir güvenlik kontrolü yapılıyor...',
-captchaError: 'Güvenlik kontrolü yüklenemedi. Reklam veya script engelleyicinizi kapatıp sayfayı yenileyin.'
+captchaError: 'Güvenlik kontrolü yüklenemedi. Reklam veya script engelleyicinizi kapatıp sayfayı yenileyin.',
+privacyText: 'Talent In Scope bu bilgileri talebinizi yanıtlamak için işler. Ayrıntılar:'
 },
 footer: {
 tagline: 'Modern Şirketler İçin İş Gücü İstihbaratı',
@@ -156,7 +160,7 @@ const t = translations[language];
 const handleContactSubmit = async (e) => {
 e.preventDefault();
 
-if (!email || (!companyUrl && !profileUrl) || !turnstileToken) {
+if (!email || !turnstileToken) {
 return;
 }
 
@@ -173,6 +177,7 @@ companyUrl,
 profileUrl,
 language,
 website: honeypot,
+source: contactSource(),
 turnstileToken
 })
 });
@@ -199,6 +204,16 @@ resetTurnstile();
 const scrollToSection = (id) => {
 document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 };
+
+// Links from ads and posts can open the page at a section: /tur (short link
+// to the product tour) or /#<section id>. React renders after the browser has
+// already looked for the anchor, so the jump has to happen here.
+useLayoutEffect(() => {
+const id = window.location.hash.slice(1) || (isTourPath ? 'tour' : '');
+if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+}, []);
+
+useEffect(() => startTourVisit(language), []); // eslint-disable-line react-hooks/exhaustive-deps
 
 const iconComponents = {
 TrendingUp,
@@ -268,7 +283,7 @@ className="px-8 py-4 bg-white text-slate-700 rounded-xl font-semibold hover:bg-s
 </section>
 
 {/* Product Tour */}
-<ProductTour language={language} onRequestInfo={() => scrollToSection('contact')} />
+<ProductTour language={language} onRequestInfo={() => scrollToSection('contact-form')} />
 
 {/* Features Section */}
 <section id="features" className="py-24 bg-white">
@@ -338,7 +353,7 @@ return (
 </div>
 
 {/* Contact Form */}
-<div className="bg-white rounded-2xl shadow-2xl p-8 border border-slate-200">
+<div id="contact-form" className="scroll-mt-40 md:scroll-mt-28 bg-white rounded-2xl shadow-2xl p-8 border border-slate-200">
 <div className="text-center mb-6">
 <h3 className="text-2xl font-bold text-slate-900 mb-2">
 {t.contact.title}
@@ -388,10 +403,6 @@ className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-non
 />
 </div>
 
-<div className="text-center text-sm text-slate-500">
-{language === 'en' ? 'or' : 'veya'}
-</div>
-
 <div>
 <label className="block text-sm font-medium text-slate-700 mb-2">
 {t.contact.profileLabel}
@@ -431,9 +442,16 @@ onChange={(e) => setHoneypot(e.target.value)}
 </p>
 )}
 
+<p className="text-sm text-slate-600">
+{t.contact.privacyText}{' '}
+<a href={NOTICE_PATHS[language]} target="_blank" rel="noopener" className="font-medium text-blue-600 underline hover:text-blue-700">
+{NOTICE_LINK[language]}
+</a>
+</p>
+
 <button
 type="submit"
-disabled={isSubmitting || !email || (!companyUrl && !profileUrl) || !turnstileToken}
+disabled={isSubmitting || !email || !turnstileToken}
 className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
 >
 {isSubmitting ? t.contact.submitting : t.contact.submitButton}
@@ -485,8 +503,9 @@ className="px-8 py-4 bg-transparent text-white border-2 border-white rounded-xl 
 <div className="text-sm text-slate-400">{t.footer.tagline}</div>
 </div>
 </div>
-<div className="text-sm text-slate-400">
-{t.footer.copyright}
+<div className="text-sm text-slate-400 text-center md:text-right">
+<a href={NOTICE_PATHS[language]} className="underline hover:text-white">{NOTICE_LINK[language]}</a>
+<div className="mt-2">{t.footer.copyright}</div>
 </div>
 </div>
 </div>
