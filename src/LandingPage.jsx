@@ -1,6 +1,7 @@
-import React, { useLayoutEffect, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useState } from 'react';
 import { TrendingUp, BarChart3, Shield, ArrowRight, Check } from 'lucide-react';
 import ProductTour from './ProductTour.jsx';
+import { contactSource, isTourPath, startTourVisit } from './tourStats.js';
 import LanguageMenu from './LanguageMenu.jsx';
 import useTurnstile from './useTurnstile.js';
 
@@ -173,6 +174,7 @@ companyUrl,
 profileUrl,
 language,
 website: honeypot,
+source: contactSource(),
 turnstileToken
 })
 });
@@ -204,10 +206,11 @@ document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 // to the product tour) or /#<section id>. React renders after the browser has
 // already looked for the anchor, so the jump has to happen here.
 useLayoutEffect(() => {
-const isTourPath = window.location.pathname.replace(/\/+$/, '') === '/tur';
 const id = window.location.hash.slice(1) || (isTourPath ? 'tour' : '');
 if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
 }, []);
+
+useEffect(() => startTourVisit(language), []); // eslint-disable-line react-hooks/exhaustive-deps
 
 const iconComponents = {
 TrendingUp,
