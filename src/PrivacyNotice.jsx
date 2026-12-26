@@ -13,9 +13,16 @@ export const NOTICE_PATHS = { tr: '/aydinlatma-metni', en: '/privacy-notice' };
 
 const CONTACT_EMAIL = 'hello@talentinscope.com';
 
-// TODO before publishing: legal name and postal address of the data controller.
-// While empty, the page shows a highlighted placeholder.
+// Legal name and postal address of the data controller. KVKK art. 10 requires
+// the identity, so while either is empty the page is an interim privacy policy
+// that says so and is not called an "aydınlatma metni". Fill in both to
+// switch the page and its links to the full notice.
 const CONTROLLER = { name: '', address: '' };
+const IS_FULL = Boolean(CONTROLLER.name && CONTROLLER.address);
+
+export const NOTICE_LINK = IS_FULL
+  ? { tr: 'KVKK Aydınlatma Metni', en: 'Privacy Notice' }
+  : { tr: 'Gizlilik Politikası', en: 'Privacy Policy' };
 
 const UPDATED = { tr: '26 Aralık 2026', en: '26 December 2026' };
 
@@ -24,18 +31,22 @@ const content = {
     title: 'Kişisel Verilerin Korunması Aydınlatma Metni',
     updatedLabel: 'Son güncelleme',
     back: 'Ana sayfaya dön',
-    missingName: '[Veri sorumlusunun unvanı eklenecek]',
-    missingAddress: '[Adres eklenecek]',
+    interimTitle: 'Gizlilik Politikası',
+    interimIntro:
+      'talentinscope.com üzerinden hangi bilgilerinizi neden topladığımızı ve bunların nereye gittiğini burada kısaca açıklıyoruz.',
+    interimNote:
+      'Bu metin geçicidir. Veri sorumlusunun resmi unvanı ve adresiyle birlikte KVKK aydınlatma metninin tamamını bu sayfada yayımlayacağız.',
+    contactTitle: 'İletişim',
     intro:
       'Bu metin, 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) uyarınca, talentinscope.com üzerinden hangi kişisel verilerinizi neden işlediğimizi ve haklarınızı açıklar. Yalnızca bilgilendirme amaçlıdır, sizden onay istemez.',
     controllerTitle: 'Veri sorumlusu',
     controllerLabels: { name: 'Unvan', address: 'Adres', email: 'E-posta' },
-    purposesTitle: 'Hangi verileri, neden işliyoruz?',
+    purposesTitle: 'İşlenen veriler, amaçlar ve hukuki sebepler',
     labels: { data: 'Veriler', purpose: 'Amaç', method: 'Toplama yöntemi', basis: 'Hukuki sebep' },
     purposes: [
       {
         title: 'Bilgi talep formu',
-        data: 'E-posta adresiniz, yazdığınız şirket veya kişisel LinkedIn adresi, form dili, talebin zamanı ve reklam sayfamızdan gelip gelmediği.',
+        data: 'E-posta adresiniz, isterseniz eklediğiniz şirket veya kişisel LinkedIn adresi, form dili, talebin zamanı ve reklam sayfamızdan gelip gelmediği.',
         purpose: 'Talebinizi yanıtlamak ve Talent In Scope hakkında sizinle görüşmek.',
         method: 'Formu doldurduğunuzda elektronik ortamda, kısmen otomatik yolla.',
         basis: 'Talebinizi yanıtlamaya yönelik meşru menfaatimiz (KVKK m. 5/2-f).',
@@ -62,9 +73,9 @@ const content = {
         basis: 'Sitemizi geliştirmeye yönelik meşru menfaatimiz (KVKK m. 5/2-f).',
       },
     ],
-    transferTitle: 'Verileriniz kimlere aktarılıyor?',
+    transferTitle: 'Verilerin aktarıldığı alıcılar',
     transferIntro:
-      'Verilerinizi satmayız. Yalnızca siteyi ve iletişimimizi çalıştırmak için kullandığımız hizmet sağlayıcılara aktarırız. Bu sağlayıcılar yurt dışında olduğu için verileriniz yurt dışına aktarılır:',
+      'Verilerinizi satmayız. Yalnızca siteyi ve iletişimimizi çalıştırmak için kullandığımız hizmet sağlayıcılara aktarırız:',
     providers: [
       ['Supabase', 'form talepleri ile sunum ve ziyaret kayıtlarının saklandığı veritabanı (sunucu: İrlanda)'],
       ['Google (Gmail / Google Workspace)', 'form talebinin bize e-posta ile iletilmesi ve sizinle yazışma'],
@@ -73,6 +84,9 @@ const content = {
     ],
     transferOutro:
       'Kanunen yetkili bir kurum talep ederse, verilerinizi hukuki yükümlülüğümüzü yerine getirmek için bu kurumla da paylaşabiliriz.',
+    abroadTitle: 'Yurt dışına aktarım',
+    abroad:
+      'Yukarıdaki hizmet sağlayıcıların sunucuları yurt dışında olduğu için verileriniz yurt dışına aktarılır ve orada saklanır.',
     retentionTitle: 'Ne kadar saklıyoruz?',
     retention:
       'Form ve sunum kayıtlarını, talebinizi sonuçlandırmak ve sizinle görüşmeyi sürdürmek için gerekli olduğu sürece saklarız. Gerek kalmadığında veya haklı bir silme talebiniz olduğunda sileriz.',
@@ -80,6 +94,7 @@ const content = {
     rights:
       'KVKK’nın 11. maddesi uyarınca verilerinizin işlenip işlenmediğini ve kimlere aktarıldığını öğrenebilir, bilgi isteyebilir, yanlış verilerin düzeltilmesini, verilerinizin silinmesini ve bunların aktarılan kişilere bildirilmesini talep edebilirsiniz. Yalnızca otomatik analizle aleyhinize çıkan bir sonuca itiraz edebilir, hukuka aykırı işleme nedeniyle uğradığınız zararın giderilmesini isteyebilirsiniz.',
     applyBefore: 'Talebinizi formda kullandığınız e-posta adresinden ',
+    interimApplyAfter: ' adresine iletebilirsiniz. En geç 30 gün içinde yanıtlarız.',
     applyAfter:
       ' adresine veya yazılı olarak yukarıdaki adrese iletebilirsiniz. En geç 30 gün içinde ücretsiz yanıtlarız. İşlemin ayrıca bir maliyeti olursa Kurul’un belirlediği tarifedeki ücret istenebilir. Yanıtımız sizi tatmin etmezse Kişisel Verileri Koruma Kurulu’na şikâyette bulunabilirsiniz.',
   },
@@ -87,18 +102,22 @@ const content = {
     title: 'Privacy Notice',
     updatedLabel: 'Last updated',
     back: 'Back to home page',
-    missingName: '[Legal name of the data controller to be added]',
-    missingAddress: '[Address to be added]',
+    interimTitle: 'Privacy Policy',
+    interimIntro:
+      'Here we briefly explain what information we collect through talentinscope.com, why we collect it, and where it goes.',
+    interimNote:
+      'This text is interim. We will publish the full privacy notice under the Turkish data protection law (KVKK) on this page, with the legal name and address of the data controller.',
+    contactTitle: 'Contact',
     intro:
       'This notice explains, under the Turkish Personal Data Protection Law No. 6698 (KVKK), which personal data we process through talentinscope.com, why we do so, and what your rights are. It is for information only and does not ask for your consent.',
     controllerTitle: 'Data controller',
     controllerLabels: { name: 'Name', address: 'Address', email: 'Email' },
-    purposesTitle: 'What data do we process, and why?',
+    purposesTitle: 'Data processed, purposes and legal bases',
     labels: { data: 'Data', purpose: 'Purpose', method: 'How we collect it', basis: 'Legal basis' },
     purposes: [
       {
         title: 'Information request form',
-        data: 'Your email address, the company or personal LinkedIn address you enter, the form language, the time of the request, and whether it came from our ad page.',
+        data: 'Your email address, the company or personal LinkedIn address if you choose to add one, the form language, the time of the request, and whether it came from our ad page.',
         purpose: 'To answer your request and talk with you about Talent In Scope.',
         method: 'Electronically and by partly automated means, when you fill in the form.',
         basis: 'Our legitimate interest in answering your request (KVKK art. 5/2-f).',
@@ -125,9 +144,9 @@ const content = {
         basis: 'Our legitimate interest in improving our site (KVKK art. 5/2-f).',
       },
     ],
-    transferTitle: 'Who receives your data?',
+    transferTitle: 'Recipients of the data',
     transferIntro:
-      'We do not sell your data. We transfer it only to the service providers we use to run the site and our communication. These providers are outside Türkiye, so your data is transferred abroad:',
+      'We do not sell your data. We transfer it only to the service providers we use to run the site and our communication:',
     providers: [
       ['Supabase', 'the database that holds form requests, presentation records and visit records (server: Ireland)'],
       ['Google (Gmail / Google Workspace)', 'delivering form requests to us by email and corresponding with you'],
@@ -136,6 +155,9 @@ const content = {
     ],
     transferOutro:
       'If a legally authorised public body requests it, we may also share your data with that body to meet our legal obligations.',
+    abroadTitle: 'Transfer abroad',
+    abroad:
+      'The servers of the service providers above are outside Türkiye, so your data is transferred and stored abroad.',
     retentionTitle: 'How long do we keep it?',
     retention:
       'We keep form and presentation records for as long as needed to complete your request and continue our conversation with you. We delete them when they are no longer needed or when you make a justified deletion request.',
@@ -143,14 +165,11 @@ const content = {
     rights:
       'Under article 11 of the KVKK, you can learn whether your data is processed and to whom it is transferred, request information, and ask for incorrect data to be corrected, for your data to be deleted, and for the recipients to be told about this. You can object to a result against you that comes solely from automated analysis, and claim compensation for damage caused by unlawful processing.',
     applyBefore: 'You can send your request from the email address you used in the form to ',
+    interimApplyAfter: '. We answer within 30 days at the latest.',
     applyAfter:
       ', or in writing to the address above. We answer free of charge within 30 days at the latest. If the request involves an additional cost, the fee in the tariff set by the Board may be charged. If you are not satisfied with our answer, you can complain to the Turkish Personal Data Protection Board.',
   },
 };
-
-function Value({ value, missing }) {
-  return value || <mark className="bg-amber-200 px-1">{missing}</mark>;
-}
 
 function Section({ title, children }) {
   return (
@@ -164,11 +183,12 @@ function Section({ title, children }) {
 export default function PrivacyNotice({ initialLanguage }) {
   const [language, setLanguage] = useState(initialLanguage);
   const t = content[language];
+  const title = IS_FULL ? t.title : t.interimTitle;
 
   useEffect(() => {
-    document.title = `${t.title} | Talent In Scope`;
+    document.title = `${title} | Talent In Scope`;
     document.documentElement.lang = language;
-  }, [language, t.title]);
+  }, [language, title]);
 
   // Each language has its own address, so a copied link opens the same text.
   const changeLanguage = (code) => {
@@ -190,13 +210,22 @@ export default function PrivacyNotice({ initialLanguage }) {
       </header>
 
       <main className="max-w-3xl mx-auto px-6 py-10 text-slate-700 leading-relaxed">
-        <h1 className="text-3xl md:text-4xl font-bold text-slate-900">{t.title}</h1>
+        <h1 className="text-3xl md:text-4xl font-bold text-slate-900">{title}</h1>
         <p className="mt-2 text-sm text-slate-500">{t.updatedLabel}: {UPDATED[language]}</p>
-        <p className="mt-6">{t.intro}</p>
+        <p className="mt-6">{IS_FULL ? t.intro : t.interimIntro}</p>
+        {!IS_FULL && (
+          <p className="mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm">{t.interimNote}</p>
+        )}
 
-        <Section title={t.controllerTitle}>
-          <p><strong>{t.controllerLabels.name}:</strong> <Value value={CONTROLLER.name} missing={t.missingName} /></p>
-          <p><strong>{t.controllerLabels.address}:</strong> <Value value={CONTROLLER.address} missing={t.missingAddress} /></p>
+        <Section title={IS_FULL ? t.controllerTitle : t.contactTitle}>
+          {IS_FULL ? (
+            <>
+              <p><strong>{t.controllerLabels.name}:</strong> {CONTROLLER.name}</p>
+              <p><strong>{t.controllerLabels.address}:</strong> {CONTROLLER.address}</p>
+            </>
+          ) : (
+            <p>Talent In Scope</p>
+          )}
           <p>
             <strong>{t.controllerLabels.email}:</strong>{' '}
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600 hover:text-blue-700">{CONTACT_EMAIL}</a>
@@ -231,6 +260,8 @@ export default function PrivacyNotice({ initialLanguage }) {
           <p className="mt-3">{t.transferOutro}</p>
         </Section>
 
+        <Section title={t.abroadTitle}><p>{t.abroad}</p></Section>
+
         <Section title={t.retentionTitle}><p>{t.retention}</p></Section>
 
         <Section title={t.rightsTitle}>
@@ -238,7 +269,7 @@ export default function PrivacyNotice({ initialLanguage }) {
           <p className="mt-3">
             {t.applyBefore}
             <a href={`mailto:${CONTACT_EMAIL}`} className="text-blue-600 hover:text-blue-700">{CONTACT_EMAIL}</a>
-            {t.applyAfter}
+            {IS_FULL ? t.applyAfter : t.interimApplyAfter}
           </p>
         </Section>
 

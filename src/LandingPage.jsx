@@ -4,7 +4,7 @@ import ProductTour from './ProductTour.jsx';
 import { contactSource, isTourPath, startTourVisit } from './tourStats.js';
 import LanguageMenu from './LanguageMenu.jsx';
 import useTurnstile from './useTurnstile.js';
-import { NOTICE_PATHS } from './PrivacyNotice.jsx';
+import { NOTICE_LINK, NOTICE_PATHS } from './PrivacyNotice.jsx';
 
 const CONTACT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact`;
 
@@ -70,8 +70,7 @@ errorMessage: 'Something went wrong. Please try again.',
 rateLimitedMessage: 'Too many requests. Please try again a bit later.',
 captchaLoading: 'Running a quick security check...',
 captchaError: 'The security check could not load. Please disable ad or script blockers and refresh the page.',
-privacyText: 'Talent In Scope uses this information to answer your request. Details:',
-privacyLink: 'Privacy Notice'
+privacyText: 'Talent In Scope uses this information to answer your request. Details:'
 },
 footer: {
 tagline: 'Workforce Intelligence for Modern Companies',
@@ -137,8 +136,7 @@ errorMessage: 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
 rateLimitedMessage: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.',
 captchaLoading: 'Kısa bir güvenlik kontrolü yapılıyor...',
 captchaError: 'Güvenlik kontrolü yüklenemedi. Reklam veya script engelleyicinizi kapatıp sayfayı yenileyin.',
-privacyText: 'Talent In Scope bu bilgileri talebinizi yanıtlamak için işler. Ayrıntılar:',
-privacyLink: 'KVKK Aydınlatma Metni'
+privacyText: 'Talent In Scope bu bilgileri talebinizi yanıtlamak için işler. Ayrıntılar:'
 },
 footer: {
 tagline: 'Modern Şirketler İçin İş Gücü İstihbaratı',
@@ -447,7 +445,7 @@ onChange={(e) => setHoneypot(e.target.value)}
 <p className="text-sm text-slate-600">
 {t.contact.privacyText}{' '}
 <a href={NOTICE_PATHS[language]} target="_blank" rel="noopener" className="font-medium text-blue-600 underline hover:text-blue-700">
-{t.contact.privacyLink}
+{NOTICE_LINK[language]}
 </a>
 </p>
 
@@ -506,7 +504,7 @@ className="px-8 py-4 bg-transparent text-white border-2 border-white rounded-xl 
 </div>
 </div>
 <div className="text-sm text-slate-400 text-center md:text-right">
-<a href={NOTICE_PATHS[language]} className="underline hover:text-white">{t.contact.privacyLink}</a>
+<a href={NOTICE_PATHS[language]} className="underline hover:text-white">{NOTICE_LINK[language]}</a>
 <div className="mt-2">{t.footer.copyright}</div>
 </div>
 </div>
