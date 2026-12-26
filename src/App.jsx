@@ -161,6 +161,8 @@ function App() {
   
   // Language state - auto-detect
   const [language, setLanguage] = useState(() => {
+    // /tur is the Turkish ad link, so it opens in Turkish on any phone.
+    if (window.location.pathname.replace(/\/+$/, '') === '/tur') return 'tr';
     const saved = localStorage.getItem('language');
     if (saved) return saved;
     const browserLang = navigator.language.toLowerCase();
