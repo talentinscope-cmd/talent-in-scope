@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { track } from '@vercel/analytics';
 import { ChevronLeft, ChevronRight, RotateCcw, ArrowRight, PlayCircle } from 'lucide-react';
+import { updateTourVisit } from './tourStats.js';
 
 // Screenshot aspect ratio (height / width) and frame aspect ratio (width / height).
 const IMG_RATIO = 1418 / 1600;
@@ -181,6 +182,7 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
       }
       if (!seenRef.current.has(target)) {
         seenRef.current.add(target);
+        updateTourVisit({ step: target + 1 });
         safeTrack('Product Tour Step', { step: target + 1, lang: language, source });
         if (target === STEPS.length - 1) {
           safeTrack('Product Tour Completed', { lang: language });
@@ -344,6 +346,7 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
                   type="button"
                   onClick={() => {
                     safeTrack('Product Tour CTA', { lang: language });
+                    updateTourVisit({ cta: true });
                     onRequestInfo?.();
                   }}
                   className="flex-1 flex items-center justify-center gap-2 px-4 py-3 whitespace-nowrap bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md"
