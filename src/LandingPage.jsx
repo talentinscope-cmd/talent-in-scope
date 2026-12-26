@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useLayoutEffect, useState } from 'react';
 import { TrendingUp, BarChart3, Shield, ArrowRight, Check } from 'lucide-react';
 import ProductTour from './ProductTour.jsx';
 import LanguageMenu from './LanguageMenu.jsx';
@@ -200,6 +200,15 @@ const scrollToSection = (id) => {
 document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 };
 
+// Links from ads and posts can open the page at a section: /tur (short link
+// to the product tour) or /#<section id>. React renders after the browser has
+// already looked for the anchor, so the jump has to happen here.
+useLayoutEffect(() => {
+const isTourPath = window.location.pathname.replace(/\/+$/, '') === '/tur';
+const id = window.location.hash.slice(1) || (isTourPath ? 'tour' : '');
+if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+}, []);
+
 const iconComponents = {
 TrendingUp,
 BarChart3,
@@ -268,7 +277,7 @@ className="px-8 py-4 bg-white text-slate-700 rounded-xl font-semibold hover:bg-s
 </section>
 
 {/* Product Tour */}
-<ProductTour language={language} onRequestInfo={() => scrollToSection('contact')} />
+<ProductTour language={language} onRequestInfo={() => scrollToSection('contact-form')} />
 
 {/* Features Section */}
 <section id="features" className="py-24 bg-white">
@@ -338,7 +347,7 @@ return (
 </div>
 
 {/* Contact Form */}
-<div className="bg-white rounded-2xl shadow-2xl p-8 border border-slate-200">
+<div id="contact-form" className="scroll-mt-40 md:scroll-mt-28 bg-white rounded-2xl shadow-2xl p-8 border border-slate-200">
 <div className="text-center mb-6">
 <h3 className="text-2xl font-bold text-slate-900 mb-2">
 {t.contact.title}

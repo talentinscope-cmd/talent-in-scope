@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/tur", "destination": "/index.html" },
+    { "source": "/tur/", "destination": "/index.html" },
     { "source": "/sunum/:token", "destination": "/index.html" },
     { "source": "/sunum-yonetim", "destination": "/index.html" }
   ]
