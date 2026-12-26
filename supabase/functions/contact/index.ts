@@ -167,7 +167,6 @@ Deno.serve(async (req) => {
 
   if (!email || !EMAIL_RE.test(email)) return json(400, { error: "invalid_email" });
   if (companyUrl === undefined || profileUrl === undefined) return json(400, { error: "invalid_url" });
-  if (!companyUrl && !profileUrl) return json(400, { error: "link_required" });
   if (!token || token.length > 2048) return json(400, { error: "captcha_required" });
 
   const ip = clientIp(req);

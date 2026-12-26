@@ -59,9 +59,9 @@ title: 'Get Started',
 subtitle: 'Request information to see how Talent In Scope can help your organization',
 emailLabel: 'Corporate Email',
 emailPlaceholder: 'you@company.com',
-companyLabel: 'Company LinkedIn Page',
+companyLabel: 'Company LinkedIn Page (optional)',
 companyPlaceholder: 'https://linkedin.com/company/your-company',
-profileLabel: 'Or Your LinkedIn Profile',
+profileLabel: 'Your LinkedIn Profile (optional)',
 profilePlaceholder: 'https://linkedin.com/in/your-profile',
 submitButton: 'Request Information',
 submitting: 'Sending...',
@@ -126,9 +126,9 @@ title: 'Başlayın',
 subtitle: 'Talent In Scope\'un organizasyonunuza nasıl yardımcı olabileceğini görmek için bilgi talep edin',
 emailLabel: 'Kurumsal E-posta',
 emailPlaceholder: 'siz@sirket.com',
-companyLabel: 'Şirket LinkedIn Sayfası',
+companyLabel: 'Şirket LinkedIn Sayfası (isteğe bağlı)',
 companyPlaceholder: 'https://linkedin.com/company/sirketiniz',
-profileLabel: 'Veya LinkedIn Profiliniz',
+profileLabel: 'LinkedIn Profiliniz (isteğe bağlı)',
 profilePlaceholder: 'https://linkedin.com/in/profiliniz',
 submitButton: 'Bilgi Talep Et',
 submitting: 'Gönderiliyor...',
@@ -162,7 +162,7 @@ const t = translations[language];
 const handleContactSubmit = async (e) => {
 e.preventDefault();
 
-if (!email || (!companyUrl && !profileUrl) || !turnstileToken) {
+if (!email || !turnstileToken) {
 return;
 }
 
@@ -405,10 +405,6 @@ className="w-full px-4 py-3 border border-slate-300 rounded-lg focus:outline-non
 />
 </div>
 
-<div className="text-center text-sm text-slate-500">
-{language === 'en' ? 'or' : 'veya'}
-</div>
-
 <div>
 <label className="block text-sm font-medium text-slate-700 mb-2">
 {t.contact.profileLabel}
@@ -457,7 +453,7 @@ onChange={(e) => setHoneypot(e.target.value)}
 
 <button
 type="submit"
-disabled={isSubmitting || !email || (!companyUrl && !profileUrl) || !turnstileToken}
+disabled={isSubmitting || !email || !turnstileToken}
 className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed"
 >
 {isSubmitting ? t.contact.submitting : t.contact.submitButton}
