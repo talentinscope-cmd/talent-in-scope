@@ -24,7 +24,7 @@ items: [
 {
 icon: 'TrendingUp',
 title: 'Real-Time Workforce Intelligence',
-description: 'View statistics on employees actively seeking opportunities, fed by multiple data sources, through comprehensive monthly reports.'
+description: 'View attrition risk statistics, fed by multiple data sources, through comprehensive monthly reports.'
 },
 {
 icon: 'BarChart3',
@@ -89,7 +89,7 @@ items: [
 {
 icon: 'TrendingUp',
 title: 'Gerçek Zamanlı İş Gücü İstihbaratı',
-description: 'Kapsamlı aylık raporlarla farklı veri kaynaklarından beslenen aktif olarak iş arayan çalışan sayısı istatistiklerini görün.'
+description: 'Kapsamlı aylık raporlarla farklı veri kaynaklarından beslenen ayrılma riski istatistiklerini görün.'
 },
 {
 icon: 'BarChart3',
