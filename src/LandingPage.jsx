@@ -4,6 +4,7 @@ import ProductTour from './ProductTour.jsx';
 import { contactSource, isTourPath, startTourVisit } from './tourStats.js';
 import LanguageMenu from './LanguageMenu.jsx';
 import useTurnstile from './useTurnstile.js';
+import { NOTICE_LINK, NOTICE_PATHS } from './PrivacyNotice.jsx';
 
 const CONTACT_ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/contact`;
 
@@ -68,7 +69,8 @@ successMessage: 'Thank you! We\'ll be in touch soon.',
 errorMessage: 'Something went wrong. Please try again.',
 rateLimitedMessage: 'Too many requests. Please try again a bit later.',
 captchaLoading: 'Running a quick security check...',
-captchaError: 'The security check could not load. Please disable ad or script blockers and refresh the page.'
+captchaError: 'The security check could not load. Please disable ad or script blockers and refresh the page.',
+privacyText: 'Talent In Scope uses this information to answer your request. Details:'
 },
 footer: {
 tagline: 'Workforce Intelligence for Modern Companies',
@@ -133,7 +135,8 @@ successMessage: 'Teşekkürler! Kısa sürede sizinle iletişime geçeceğiz.',
 errorMessage: 'Bir şeyler yanlış gitti. Lütfen tekrar deneyin.',
 rateLimitedMessage: 'Çok fazla deneme yapıldı. Lütfen biraz sonra tekrar deneyin.',
 captchaLoading: 'Kısa bir güvenlik kontrolü yapılıyor...',
-captchaError: 'Güvenlik kontrolü yüklenemedi. Reklam veya script engelleyicinizi kapatıp sayfayı yenileyin.'
+captchaError: 'Güvenlik kontrolü yüklenemedi. Reklam veya script engelleyicinizi kapatıp sayfayı yenileyin.',
+privacyText: 'Talent In Scope bu bilgileri talebinizi yanıtlamak için işler. Ayrıntılar:'
 },
 footer: {
 tagline: 'Modern Şirketler İçin İş Gücü İstihbaratı',
@@ -439,6 +442,13 @@ onChange={(e) => setHoneypot(e.target.value)}
 </p>
 )}
 
+<p className="text-sm text-slate-600">
+{t.contact.privacyText}{' '}
+<a href={NOTICE_PATHS[language]} target="_blank" rel="noopener" className="font-medium text-blue-600 underline hover:text-blue-700">
+{NOTICE_LINK[language]}
+</a>
+</p>
+
 <button
 type="submit"
 disabled={isSubmitting || !email || !turnstileToken}
@@ -493,8 +503,9 @@ className="px-8 py-4 bg-transparent text-white border-2 border-white rounded-xl 
 <div className="text-sm text-slate-400">{t.footer.tagline}</div>
 </div>
 </div>
-<div className="text-sm text-slate-400">
-{t.footer.copyright}
+<div className="text-sm text-slate-400 text-center md:text-right">
+<a href={NOTICE_PATHS[language]} className="underline hover:text-white">{NOTICE_LINK[language]}</a>
+<div className="mt-2">{t.footer.copyright}</div>
 </div>
 </div>
 </div>
