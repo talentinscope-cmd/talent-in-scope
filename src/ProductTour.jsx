@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { track } from '@vercel/analytics';
 import { ChevronLeft, ChevronRight, RotateCcw, ArrowRight, PlayCircle } from 'lucide-react';
-import { updateTourVisit } from './tourStats.js';
+import { isTourPath, updateTourVisit } from './tourStats.js';
 
 // Screenshot aspect ratio (height / width) and frame aspect ratio (width / height).
 const IMG_RATIO = 1418 / 1600;
@@ -22,6 +22,14 @@ const STEPS = [
   { image: 'detail', box: [0.04, 0.155, 0.893, 0.14], zoom: 1, mobileZoom: 1.15 },
   { image: 'detail', box: [0.645, 0.311, 0.287, 0.399], zoom: 1.5, mobileZoom: 1.6 }
 ];
+
+// The ad link /tur opens on the at-risk teams; the home page keeps the order above.
+const STEP_ORDER = isTourPath ? [3, 4, 5, 1, 0, 2] : [0, 1, 2, 3, 4, 5];
+
+// On a phone, /tur zooms in on the team names and risk levels so they can be read.
+const AD_PHONE_STEPS = {
+  3: { image: 'overview', box: [0.04, 0.665, 0.44, 0.335], zoom: 2 }
+};
 
 const COPY = {
   tr: {
@@ -134,8 +142,9 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
   const seenRef = useRef(new Set([0]));
   const [isSmall, setIsSmall] = useState(false);
   const touchRef = useRef(null);
-  const step = STEPS[index];
-  const copy = t.steps[index];
+  const stepId = STEP_ORDER[index];
+  const step = (isTourPath && isSmall && AD_PHONE_STEPS[stepId]) || STEPS[stepId];
+  const copy = t.steps[stepId];
   const isLast = index === STEPS.length - 1;
 
   // Preload the second screenshot so switching is instant.
@@ -223,21 +232,23 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
   const [bx, by, bw, bh] = step.box;
 
   return (
-    <section id="tour" ref={sectionRef} className="scroll-mt-6 py-20 md:py-24 bg-white border-t border-slate-200">
+    <section id="tour" ref={sectionRef} className={`bg-white border-t border-slate-200 md:scroll-mt-6 md:py-24 ${
+        isTourPath ? 'scroll-mt-[52px] pt-5 pb-16' : 'scroll-mt-6 py-20'
+      }`}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6">
-        <div className="text-center mb-10 md:mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-5">
+        <div className={`text-center md:mb-12 ${isTourPath ? 'mb-4' : 'mb-10'}`}>
+          <div className={`items-center gap-2 px-4 py-2 bg-blue-100 text-blue-700 rounded-full text-sm font-medium mb-5 ${isTourPath ? 'hidden md:inline-flex' : 'inline-flex'}`}>
             <PlayCircle className="w-4 h-4" />
             {t.badge}
           </div>
-          <h2 className="text-3xl md:text-4xl font-bold text-slate-900 mb-3">{t.title}</h2>
+          <h2 className={`md:text-4xl font-bold text-slate-900 md:mb-3 ${isTourPath ? 'text-2xl mb-1.5' : 'text-3xl mb-3'}`}>{t.title}</h2>
           {/* Below lg the step panel sits under the screenshot, so the intro goes here to be seen first. */}
-          <p className="lg:hidden text-lg md:text-xl text-slate-600">{intro}</p>
+          <p className={`lg:hidden md:text-xl text-slate-600 ${isTourPath ? 'text-base leading-snug' : 'text-lg'}`}>{intro}</p>
           <p className="hidden lg:block text-xl text-slate-600">{t.subtitle}</p>
         </div>
 
         <div
-          className="grid lg:grid-cols-[minmax(0,1fr)_360px] gap-6 lg:gap-8 items-stretch outline-none"
+          className={`grid lg:grid-cols-[minmax(0,1fr)_360px] md:gap-6 lg:gap-8 items-stretch outline-none ${isTourPath ? 'gap-3' : 'gap-6'}`}
           tabIndex={0}
           onKeyDown={onKeyDown}
           aria-roledescription="carousel"
@@ -245,7 +256,7 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
         >
           {/* Screenshot frame */}
           <div className="self-start rounded-2xl border border-slate-200 shadow-2xl overflow-hidden bg-slate-100">
-            <div className="flex items-center gap-1.5 px-4 py-2.5 bg-slate-50 border-b border-slate-200">
+            <div className={`items-center gap-1.5 px-4 py-2.5 bg-slate-50 border-b border-slate-200 ${isTourPath ? 'hidden md:flex' : 'flex'}`}>
               <span className="w-3 h-3 rounded-full bg-red-300" />
               <span className="w-3 h-3 rounded-full bg-amber-300" />
               <span className="w-3 h-3 rounded-full bg-green-300" />
@@ -304,19 +315,20 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
           </div>
 
           {/* Step panel */}
-          <div className="flex flex-col rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100 p-6 md:p-8">
-            <div className="text-sm font-semibold text-blue-600 mb-3">
+          {/* On /tur the buttons come before the text on a phone, so "next" is on the first screen. */}
+          <div className={`flex flex-col rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-50 to-slate-100 md:p-8 ${isTourPath ? 'p-4' : 'p-6'}`}>
+            <div className={`text-sm font-semibold text-blue-600 md:mb-3 ${isTourPath ? 'mb-1' : 'mb-3'}`}>
               {t.step} {index + 1} {t.of} {STEPS.length}
             </div>
-            <div aria-live="polite" className="flex-1">
+            <div aria-live="polite" className={isTourPath ? 'contents md:block md:flex-1' : 'flex-1'}>
               {index === 0 && (
                 <p className="hidden lg:block mb-5 pb-5 border-b border-slate-200 text-slate-700 leading-relaxed">{intro}</p>
               )}
-              <h3 className="text-xl md:text-2xl font-bold text-slate-900 mb-3">{copy.title}</h3>
-              <p className="text-slate-600 leading-relaxed">{copy.text}</p>
+              <h3 className={`md:text-2xl font-bold text-slate-900 mb-3 ${isTourPath ? 'text-lg' : 'text-xl'}`}>{copy.title}</h3>
+              <p className={`text-slate-600 leading-relaxed ${isTourPath ? 'order-3 mt-4 md:mt-0' : ''}`}>{copy.text}</p>
             </div>
 
-            <div className="flex items-center gap-2 mt-6 mb-6">
+            <div className={`flex items-center gap-2 md:mt-6 md:mb-6 ${isTourPath ? 'order-4 md:order-none mt-4' : 'mt-6 mb-6'}`}>
               {STEPS.map((_, i) => (
                 <button
                   key={i}
@@ -331,7 +343,7 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
               ))}
             </div>
 
-            <div className="flex gap-3">
+            <div className={`flex gap-3 ${isTourPath ? 'order-2 md:order-none' : ''}`}>
               <button
                 type="button"
                 onClick={() => goTo(index - 1, 'button')}
@@ -369,7 +381,7 @@ export default function ProductTour({ language = 'tr', onRequestInfo }) {
               <button
                 type="button"
                 onClick={() => goTo(0, 'restart')}
-                className="mt-3 flex items-center justify-center gap-2 text-sm text-slate-500 hover:text-slate-700"
+                className={`mt-3 flex items-center justify-center gap-2 text-sm text-slate-500 hover:text-slate-700 ${isTourPath ? 'order-5 md:order-none' : ''}`}
               >
                 <RotateCcw className="w-4 h-4" />
                 {t.restart}

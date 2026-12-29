@@ -5,6 +5,9 @@ import { isOwnBrowser } from './deckOwner.js';
 
 const ENDPOINT = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/tour`;
 const REPORT_EVERY_MS = 15000;
+// The LinkedIn app can close the page without a closing event, so short visits
+// also report early instead of staying at 0 seconds.
+const EARLY_REPORTS_MS = [2000, 4000, 7000, 11000];
 const INPUT_IGNORE_MS = 1000; // scanners fire synthetic input right after load
 const MOUSE_MOVES_NEEDED = 8;
 
@@ -84,10 +87,12 @@ export function startTourVisit(language) {
     report();
     watchHumanInput();
     watchForm();
-    setInterval(() => {
+    const reportIfVisible = () => {
       tick();
       if (document.visibilityState === 'visible') report();
-    }, REPORT_EVERY_MS);
+    };
+    EARLY_REPORTS_MS.forEach((ms) => setTimeout(reportIfVisible, ms));
+    setInterval(reportIfVisible, REPORT_EVERY_MS);
     document.addEventListener('visibilitychange', () => {
       // On hide the elapsed time still belongs to the visible page.
       if (document.visibilityState === 'hidden') {
