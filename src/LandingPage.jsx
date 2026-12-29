@@ -213,6 +213,12 @@ const id = window.location.hash.slice(1) || (isTourPath ? 'tour' : '');
 if (id) document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
 }, []);
 
+// Ad visitors have no account, so on /tur the main button leads to the contact
+// form instead of the dashboard login.
+const primaryCta = isTourPath
+? { label: t.contact.submitButton, onClick: () => scrollToSection('contact-form') }
+: { label: t.hero.ctaPrimary, onClick: onAccessDashboard };
+
 useEffect(() => startTourVisit(language), []); // eslint-disable-line react-hooks/exhaustive-deps
 
 const iconComponents = {
@@ -234,10 +240,10 @@ return (
 <div className={`flex items-center md:gap-4 ${isTourPath ? 'gap-1' : 'gap-4'}`}>
 <LanguageMenu language={language} onChange={setLanguage} buttonClassName={`${isTourPath ? 'px-1 md:px-3' : 'px-3'} py-2 text-slate-600 hover:text-slate-900 transition-colors`} />
 <button
-onClick={onAccessDashboard}
+onClick={primaryCta.onClick}
 className={`md:px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-lg font-medium hover:from-blue-700 hover:to-indigo-700 transition-all shadow-sm hover:shadow-md ${isTourPath ? 'px-3 text-xs md:text-base whitespace-nowrap' : 'px-6'}`}
 >
-{t.hero.ctaPrimary}
+{primaryCta.label}
 </button>
 </div>
 </div>
@@ -265,10 +271,10 @@ className={`md:px-6 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white
 </p>
 <div className="flex flex-col sm:flex-row gap-4 justify-center">
 <button
-onClick={onAccessDashboard}
+onClick={primaryCta.onClick}
 className="group px-8 py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white rounded-xl font-semibold hover:from-blue-700 hover:to-indigo-700 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
 >
-{t.hero.ctaPrimary}
+{primaryCta.label}
 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
 </button>
 <button
@@ -476,12 +482,14 @@ className="w-full py-4 bg-gradient-to-r from-blue-600 to-indigo-600 text-white r
 : 'En iyi yeteneklerini elde tutmak için veri kullanan önde gelen şirketlere katılın.'}
 </p>
 <div className="flex flex-col sm:flex-row gap-4 justify-center">
+{!isTourPath && (
 <button
 onClick={onAccessDashboard}
 className="px-8 py-4 bg-white text-blue-600 rounded-xl font-semibold hover:bg-blue-50 transition-all shadow-xl hover:shadow-2xl"
 >
 {t.hero.ctaPrimary}
 </button>
+)}
 <button
 onClick={() => scrollToSection('contact')}
 className="px-8 py-4 bg-transparent text-white border-2 border-white rounded-xl font-semibold hover:bg-white/10 transition-all shadow-xl hover:shadow-2xl"
