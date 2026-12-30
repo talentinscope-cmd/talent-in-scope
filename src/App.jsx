@@ -28,7 +28,7 @@ const translations = {
     viewingPeriod: 'Viewing Period',
     compareTo: 'Compare to',
     totalEmployees: 'Total Employees',
-    openToWork: 'Open to Work',
+    openToWork: 'Exploring New Roles',
     industryAverage: 'Industry Average',
     fromLastMonth: 'from',
     belowIndustry: 'below industry',
@@ -70,10 +70,10 @@ const translations = {
     riskLevel: 'Risk Level',
     current: 'current',
     sixMonthTrend: 'Monthly Trend',
-    trendSubtitle: '% open to opportunities vs industry average',
+    trendSubtitle: '% exploring new roles vs industry average',
     riskHistory: 'Risk History',
     riskHistorySubtitle: 'Monthly classification',
-    seniorityTitle: 'Open to Work by Seniority',
+    seniorityTitle: 'Exploring New Roles by Seniority',
     senioritySubtitle: 'Where is attrition risk concentrated?',
     viewDeptDetail: 'View breakdown →',
     momChange: 'MoM',
@@ -1046,7 +1046,7 @@ function DepartmentDetail({
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {/* Open to Work */}
+          {/* Exploring New Roles */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
             <div className="flex items-center justify-between mb-1">
               <span className="text-xs font-medium text-slate-500">{t.openToWork}</span>
