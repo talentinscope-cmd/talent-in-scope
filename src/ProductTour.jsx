@@ -15,7 +15,7 @@ const IMAGES = {
 // Focus boxes are fractions of the screenshot (x, y, w, h).
 // zoom = how many times wider than the frame the screenshot is drawn.
 const STEPS = [
-  { image: 'overview', box: [0.04, 0.108, 0.415, 0.035], zoom: 1.6, mobileZoom: 2.2 },
+  { image: 'overview', box: [0.036, 0.106, 0.43, 0.038], zoom: 1.6, mobileZoom: 2.2 },
   { image: 'overview', box: [0.04, 0.159, 0.893, 0.117], zoom: 1, mobileZoom: 1.15 },
   { image: 'overview', box: [0.04, 0.297, 0.893, 0.325], zoom: 1 },
   { image: 'overview', box: [0.04, 0.643, 0.893, 0.357], zoom: 1 },
@@ -51,11 +51,11 @@ const COPY = {
       },
       {
         title: 'Temel göstergeler tek bakışta',
-        text: 'Toplam çalışan sayınızı, ayrılma riski oranınızı ve sektör ortalamasını, önceki aya göre değişimiyle birlikte görün.'
+        text: 'Toplam çalışan sayınızı, hareketlilik sinyalinizi ve sektör ortalamasını, önceki aya göre değişimiyle birlikte görün.'
       },
       {
         title: 'Trendi sektörle kıyaslayın',
-        text: 'Şirketinizin ayrılma riski oranı ile sektör ortalamasını aylar boyunca aynı grafikte takip edin. Sapmaları erken fark edin.'
+        text: 'Şirketinizin hareketlilik sinyali ile sektör ortalamasını aylar boyunca aynı grafikte takip edin. Sapmaları erken fark edin.'
       },
       {
         title: 'Riskli fonksiyonları belirleyin',
@@ -90,11 +90,11 @@ const COPY = {
       },
       {
         title: 'Key metrics at a glance',
-        text: 'See your total headcount, your attrition risk rate and the industry average, each with its change from last month.'
+        text: 'See your total headcount, your mobility signal and the industry average, each with its change from last month.'
       },
       {
         title: 'Benchmark the trend',
-        text: 'Track your company\'s attrition risk rate against the industry average month by month on one chart. Spot deviations early.'
+        text: 'Track your company\'s mobility signal against the industry average month by month on one chart. Spot deviations early.'
       },
       {
         title: 'Find at-risk functions',
