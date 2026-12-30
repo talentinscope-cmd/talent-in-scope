@@ -28,7 +28,7 @@ const translations = {
     viewingPeriod: 'Viewing Period',
     compareTo: 'Compare to',
     totalEmployees: 'Total Employees',
-    openToWork: 'Exploring New Roles',
+    openToWork: 'Mobility Signal',
     industryAverage: 'Industry Average',
     fromLastMonth: 'from',
     belowIndustry: 'below industry',
@@ -70,10 +70,10 @@ const translations = {
     riskLevel: 'Risk Level',
     current: 'current',
     sixMonthTrend: 'Monthly Trend',
-    trendSubtitle: '% exploring new roles vs industry average',
+    trendSubtitle: 'Mobility signal vs industry average',
     riskHistory: 'Risk History',
     riskHistorySubtitle: 'Monthly classification',
-    seniorityTitle: 'Exploring New Roles by Seniority',
+    seniorityTitle: 'Mobility Signal by Seniority',
     senioritySubtitle: 'Where is attrition risk concentrated?',
     viewDeptDetail: 'View breakdown →',
     momChange: 'MoM',
@@ -100,7 +100,7 @@ const translations = {
     viewingPeriod: 'Görüntülenen Dönem',
     compareTo: 'Karşılaştır',
     totalEmployees: 'Toplam Çalışan',
-    openToWork: 'Fırsatlara Açık',
+    openToWork: 'Hareketlilik Sinyali',
     industryAverage: 'Sektör Ortalaması',
     fromLastMonth: 'önceki aydan',
     belowIndustry: 'sektörün altında',
@@ -142,10 +142,10 @@ const translations = {
     riskLevel: 'Risk Seviyesi',
     current: 'güncel',
     sixMonthTrend: 'Aylık Trend',
-    trendSubtitle: 'Fırsatlara açık oranı vs sektör ortalaması',
+    trendSubtitle: 'Hareketlilik sinyali vs sektör ortalaması',
     riskHistory: 'Risk Geçmişi',
     riskHistorySubtitle: 'Aylık sınıflandırma',
-    seniorityTitle: 'Kıdeme Göre İş Arayanlar',
+    seniorityTitle: 'Kıdeme Göre Hareketlilik Sinyali',
     senioritySubtitle: 'Attrition riski nerede yoğunlaşıyor?',
     viewDeptDetail: 'Detayları gör →',
     momChange: 'AoA',
@@ -1046,7 +1046,7 @@ function DepartmentDetail({
 
         {/* KPI Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          {/* Exploring New Roles */}
+          {/* Mobility Signal */}
           <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
             <div className="flex items-center justify-between mb-1">
               <span className="text-xs font-medium text-slate-500">{t.openToWork}</span>
